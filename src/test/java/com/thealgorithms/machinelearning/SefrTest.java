@@ -74,7 +74,12 @@ class SefrTest {
     void rejectsInvalidInput() {
         Sefr sefr = new Sefr();
         assertThrows(IllegalStateException.class, () -> sefr.predict(new double[] {1, 2}));
+        assertThrows(IllegalStateException.class, sefr::getWeights);
+        assertThrows(IllegalArgumentException.class, () -> sefr.fit(null, new int[] {0, 1}));
+        assertThrows(IllegalArgumentException.class, () -> sefr.fit(new double[][] {{1}, {2}}, null));
         assertThrows(IllegalArgumentException.class, () -> sefr.fit(new double[0][0], new int[0]));
+        assertThrows(IllegalArgumentException.class, () -> sefr.fit(new double[][] {{}, {}}, new int[] {0, 1}));
+        assertThrows(IllegalArgumentException.class, () -> sefr.fit(new double[][] {{1}, null}, new int[] {0, 1}));
         assertThrows(IllegalArgumentException.class, () -> sefr.fit(new double[][] {{1}, {2}}, new int[] {0}));
         assertThrows(IllegalArgumentException.class, () -> sefr.fit(new double[][] {{1}, {2}}, new int[] {0, 0}));
         assertThrows(IllegalArgumentException.class, () -> sefr.fit(new double[][] {{1, 2}, {3}}, new int[] {0, 1}));
