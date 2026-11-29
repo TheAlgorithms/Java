@@ -39,4 +39,15 @@ public class GrahamScanTest {
         GrahamScan graham = new GrahamScan(points);
         assertEquals(expectedResult, graham.hull().toString());
     }
+
+    @Test
+    void testGrahamScanKeepsFarthestPointOnDiagonalRay() {
+        // (1,1), (4,4), (8,8) share the anchor's first ray at 45 degrees. Non-horizontal
+        // ties keep their sorted order, so the farthest point is reached only by
+        // walking the whole run: (8,8) must replace (1,1) and then (4,4).
+        Point[] points = {new Point(0, 0), new Point(1, 1), new Point(4, 4), new Point(8, 8), new Point(0, 9)};
+        String expectedResult = "[(0, 0), (8, 8), (0, 9)]";
+        GrahamScan graham = new GrahamScan(points);
+        assertEquals(expectedResult, graham.hull().toString());
+    }
 }
