@@ -23,15 +23,16 @@ public final class PowerUsingRecursion {
             return 1;
         }
 
-        // Handle negative exponents: base^(-e) = 1 / (base^e)
+        // Handle negative exponents using the reciprocal of base: base^(-e) = (1 / base)^e
         if (exponent < 0) {
             if (base == 0.0) {
                 throw new ArithmeticException("Base cannot be 0 with a negative exponent.");
             }
             if (exponent == Integer.MIN_VALUE) {
-                return 1.0 / base * power(base, -(exponent + 1));
+                double reciprocal = 1.0 / base;
+                return reciprocal * power(reciprocal, -(exponent + 1));
             }
-            return 1.0 / power(base, -exponent);
+            return power(1.0 / base, -exponent);
         }
 
         // Recursive case: divide-and-conquer for even exponents to reduce depth to O(log n)

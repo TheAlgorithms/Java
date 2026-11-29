@@ -30,5 +30,11 @@ class PowerUsingRecursionTest {
     void testIntegerMinValueExponent() {
         assertEquals(1.0, PowerUsingRecursion.power(1.0, Integer.MIN_VALUE), 1e-9);
         assertEquals(1.0, PowerUsingRecursion.power(-1.0, Integer.MIN_VALUE), 1e-9);
+        assertEquals(0.0, PowerUsingRecursion.power(2.0, Integer.MIN_VALUE));
+    }
+
+    @Test
+    void testNegativeExponentAvoidsPrematureOverflow() {
+        assertEquals(Math.pow(2.0, -1024), PowerUsingRecursion.power(2.0, -1024));
     }
 }
