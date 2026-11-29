@@ -50,7 +50,7 @@ public class GrahamScan {
         // can be a hull vertex. The polar-order tie-break does not guarantee it sorts last
         // (horizontal ties sort by descending distance), so select it explicitly.
         Point farthestCollinear = points[firstNonEqualIndex];
-        for (int i = firstNonEqualIndex + 1; i < firstNonCollinearIndex && i < points.length; i++) {
+        for (int i = firstNonEqualIndex + 1; i < firstNonCollinearIndex; i++) {
             if (distanceSquared(points[0], points[i]) > distanceSquared(points[0], farthestCollinear)) {
                 farthestCollinear = points[i];
             }
