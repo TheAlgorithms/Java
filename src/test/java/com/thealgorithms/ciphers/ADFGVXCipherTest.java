@@ -67,4 +67,10 @@ class ADFGVXCipherTest {
         // Z is not an ADFGVX letter; the old code silently appended "null".
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> adfgvxCipher.decrypt("ZZ", "KEY"));
     }
+
+    @Test
+    void testDecryptRejectsOddLengthCiphertext() {
+        // A single leftover ADFGVX letter cannot form a Polybius pair.
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> adfgvxCipher.decrypt("A", "KEY"));
+    }
 }
