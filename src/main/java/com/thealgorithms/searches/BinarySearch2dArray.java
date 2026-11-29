@@ -82,8 +82,9 @@ public final class BinarySearch2dArray {
         }
 
         // If target is between midCol and the last column of startRow, perform a binary
-        // search on that part of the row.
-        if (target >= arr[startRow][midCol + 1] && target <= arr[startRow][colCount - 1]) {
+        // search on that part of the row. When the matrix has only two columns, midCol is
+        // the last column and there is no right side to search.
+        if (midCol + 1 < colCount && target >= arr[startRow][midCol + 1] && target <= arr[startRow][colCount - 1]) {
             return binarySearch(arr, target, startRow, midCol + 1, colCount - 1);
         }
 
