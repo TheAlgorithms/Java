@@ -154,4 +154,28 @@ public class ConvexHullTest {
         List<Point> expected = List.of(new Point(5, 5));
         assertEquals(expected, ConvexHull.convexHullRecursive(points));
     }
+
+    @Test
+    void testConvexHullRecursiveLargeCoordinates() {
+        // Differences between these coordinates overflow int when multiplied.
+        List<Point> points = new ArrayList<>(List.of(new Point(-32768, -32768), new Point(32768, -32768), new Point(-32768, 32768)));
+        List<Point> expected = List.of(new Point(-32768, -32768), new Point(32768, -32768), new Point(-32768, 32768));
+        assertEquals(expected, ConvexHull.convexHullRecursive(points));
+    }
+
+    @Test
+    void testConvexHullRecursiveFullIntRange() {
+        int min = Integer.MIN_VALUE;
+        int max = Integer.MAX_VALUE;
+        // Square corners, one point on a corner-to-corner diagonal and one inside.
+        List<Point> points = new ArrayList<>(List.of(new Point(min, min), new Point(max, min), new Point(max, max), new Point(min, max), new Point(0, 0), new Point(min, 0), new Point(max, 0), new Point(0, max)));
+        List<Point> expected = List.of(new Point(min, min), new Point(max, min), new Point(max, max), new Point(min, max));
+        assertEquals(expected, ConvexHull.convexHullRecursive(points));
+    }
+
+    @Test
+    void testConvexHullBruteForceLargeCoordinates() {
+        List<Point> points = new ArrayList<>(List.of(new Point(-32768, -32768), new Point(32768, -32768), new Point(-32768, 32768)));
+        assertEquals(3, ConvexHull.convexHullBruteForce(points).size());
+    }
 }
