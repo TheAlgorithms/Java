@@ -222,9 +222,13 @@ class QuickSelectTest {
     @Test
     void quickSelectWithComparatorAndNthElementList() {
         List<String> words = Arrays.asList("banana", "apple", "cherry", "date");
-        QuickSelect.nthElement(words, 1, Comparator.reverseOrder());
-        assertEquals("cherry", words.get(1));
+        assertEquals("cherry", QuickSelect.select(words, 1, Comparator.reverseOrder()));
         assertPartitioned(words, 1, Comparator.reverseOrder());
+
+        List<String> wordsCopy = Arrays.asList("banana", "apple", "cherry", "date");
+        QuickSelect.nthElement(wordsCopy, 1, Comparator.reverseOrder());
+        assertEquals("cherry", wordsCopy.get(1));
+        assertPartitioned(wordsCopy, 1, Comparator.reverseOrder());
 
         List<Integer> nums = Arrays.asList(5, 3, 1, 4, 2);
         QuickSelect.nthElement(nums, 2);
@@ -244,6 +248,9 @@ class QuickSelectTest {
             assertEquals(sorted[k], copy[k]);
             assertPartitioned(Arrays.asList(copy), k, Comparator.naturalOrder());
         }
+
+        Integer[] singleCopy = source.clone();
+        assertEquals(sorted[4], QuickSelect.select(singleCopy, 4));
 
         String[] words = {"pear", "apple", "orange", "kiwi"};
         assertEquals("pear", QuickSelect.select(words, 0, Comparator.reverseOrder()));
@@ -319,8 +326,12 @@ class QuickSelectTest {
 
     @Test
     void arrayValidationErrors() {
+        assertThrows(NullPointerException.class, () -> QuickSelect.select(Arrays.asList(1, 2), 0, null));
         assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((Integer[]) null, 0));
+        assertThrows(NullPointerException.class, () -> QuickSelect.nthElement(new Integer[] {1, 2}, 0, null));
         assertThrows(IllegalArgumentException.class, () -> QuickSelect.nthElement(new Integer[] {}, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> QuickSelect.nthElement(new Integer[] {1, 2}, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> QuickSelect.nthElement(new Integer[] {1, 2}, 2));
         assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((int[]) null, 0));
         assertThrows(IllegalArgumentException.class, () -> QuickSelect.nthElement(new int[] {}, 0));
         assertThrows(IndexOutOfBoundsException.class, () -> QuickSelect.nthElement(new int[] {1, 2}, -1));
