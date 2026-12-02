@@ -326,6 +326,8 @@ class QuickSelectTest {
 
     @Test
     void arrayValidationErrors() {
+        assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((List<Integer>) null, 0));
+        assertThrows(IllegalArgumentException.class, () -> QuickSelect.nthElement(Collections.<Integer>emptyList(), 0));
         assertThrows(NullPointerException.class, () -> QuickSelect.select(Arrays.asList(1, 2), 0, null));
         assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((Integer[]) null, 0));
         assertThrows(NullPointerException.class, () -> QuickSelect.nthElement(new Integer[] {1, 2}, 0, null));
