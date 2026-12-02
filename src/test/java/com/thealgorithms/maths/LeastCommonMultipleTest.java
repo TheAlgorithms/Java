@@ -75,7 +75,7 @@ class LeastCommonMultipleTest {
         assertThrows(IllegalArgumentException.class, () -> LeastCommonMultiple.lcm((BigInteger) null, BigInteger.ONE));
         assertThrows(IllegalArgumentException.class, () -> LeastCommonMultiple.lcm(BigInteger.ONE, (BigInteger) null));
         assertThrows(IllegalArgumentException.class, () -> LeastCommonMultiple.lcm(nullBigArray.get()));
-        assertThrows(IllegalArgumentException.class, () -> LeastCommonMultiple.lcm(BigInteger.TEN, null));
+        assertThrows(IllegalArgumentException.class, () -> LeastCommonMultiple.lcm(new BigInteger[] {BigInteger.TEN, null}));
         assertThrows(IllegalArgumentException.class, () -> LeastCommonMultiple.lcm(new BigInteger[] {}));
     }
 }

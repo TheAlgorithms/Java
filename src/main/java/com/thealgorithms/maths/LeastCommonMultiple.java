@@ -35,8 +35,8 @@ public final class LeastCommonMultiple {
         long absA = Math.abs((long) num1);
         long absB = Math.abs((long) num2);
         long gcd = gcdLong(absA, absB);
-        // absA and absB are at most 2^31, so (absA / gcd) * absB <= 2^62 < Long.MAX_VALUE.
-        long result = (absA / gcd) * absB;
+        // absA and absB are at most 2^31, so absA / gcd * absB <= 2^62 < Long.MAX_VALUE.
+        long result = absA / gcd * absB;
         return Math.toIntExact(result);
     }
 
