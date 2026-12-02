@@ -2,6 +2,7 @@ package com.thealgorithms.searches;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -13,6 +14,11 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class QuickSelectTest {
+
+    private static final int NUM_RND_ELEMENTS = 99;
+    private static final Random RANDOM = new Random(42);
+    private static final int ASCII_A = 0x41;
+    private static final int ASCII_Z = 0x5A;
 
     @Test
     void quickSelectMinimumOfOneElement() {
@@ -52,7 +58,7 @@ class QuickSelectTest {
     void quickSelectMinimumOfManyElements() {
         List<Integer> elements = generateRandomIntegers(NUM_RND_ELEMENTS);
         int actual = QuickSelect.select(elements, 0);
-        int expected = elements.stream().min(Comparator.naturalOrder()).get();
+        int expected = elements.stream().min(Comparator.naturalOrder()).orElseThrow();
         assertEquals(expected, actual);
     }
 
@@ -94,7 +100,7 @@ class QuickSelectTest {
     void quickSelectMaximumOfManyElements() {
         List<Integer> elements = generateRandomIntegers(NUM_RND_ELEMENTS);
         int actual = QuickSelect.select(elements, NUM_RND_ELEMENTS - 1);
-        int expected = elements.stream().max(Comparator.naturalOrder()).get();
+        int expected = elements.stream().max(Comparator.naturalOrder()).orElseThrow();
         assertEquals(expected, actual);
     }
 
@@ -186,7 +192,7 @@ class QuickSelectTest {
 
     @Test
     void quickSelectNullList() {
-        NullPointerException exception = assertThrows(NullPointerException.class, () -> QuickSelect.select(null, 0));
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> QuickSelect.select((List<Integer>) null, 0));
         String expectedMsg = "The list of elements must not be null.";
         assertEquals(expectedMsg, exception.getMessage());
     }
@@ -213,10 +219,127 @@ class QuickSelectTest {
         assertEquals(expectedMsg, exception.getMessage());
     }
 
-    private static final int NUM_RND_ELEMENTS = 99;
-    private static final Random RANDOM = new Random(42);
-    private static final int ASCII_A = 0x41;
-    private static final int ASCII_Z = 0x5A;
+    @Test
+    void quickSelectWithComparatorAndNthElementList() {
+        List<String> words = Arrays.asList("banana", "apple", "cherry", "date");
+        QuickSelect.nthElement(words, 1, Comparator.reverseOrder());
+        assertEquals("cherry", words.get(1));
+        assertPartitioned(words, 1, Comparator.reverseOrder());
+
+        List<Integer> nums = Arrays.asList(5, 3, 1, 4, 2);
+        QuickSelect.nthElement(nums, 2);
+        assertEquals(3, nums.get(2));
+        assertPartitioned(nums, 2, Comparator.naturalOrder());
+    }
+
+    @Test
+    void nthElementObjectArray() {
+        Integer[] source = {9, 1, 5, 3, 7, 5, 2, 8, 4, 6};
+        Integer[] sorted = source.clone();
+        Arrays.sort(sorted);
+
+        for (int k = 0; k < source.length; k++) {
+            Integer[] copy = source.clone();
+            QuickSelect.nthElement(copy, k);
+            assertEquals(sorted[k], copy[k]);
+            assertPartitioned(Arrays.asList(copy), k, Comparator.naturalOrder());
+        }
+
+        String[] words = {"pear", "apple", "orange", "kiwi"};
+        assertEquals("pear", QuickSelect.select(words, 0, Comparator.reverseOrder()));
+    }
+
+    @Test
+    void nthElementIntArrayAndPartitionInvariant() {
+        int[] source = RANDOM.ints(65, -50, 50).toArray();
+        int[] sorted = source.clone();
+        Arrays.sort(sorted);
+
+        for (int k = 0; k < source.length; k++) {
+            int[] copy = source.clone();
+            int selected = QuickSelect.select(copy, k);
+            assertEquals(sorted[k], selected);
+            assertEquals(sorted[k], copy[k]);
+            for (int i = 0; i < k; i++) {
+                assertTrue(copy[i] <= copy[k]);
+            }
+            for (int i = k + 1; i < copy.length; i++) {
+                assertTrue(copy[i] >= copy[k]);
+            }
+        }
+    }
+
+    @Test
+    void nthElementAllDuplicatesAndBoundaryValuesIntArray() {
+        int[] duplicates = {7, 7, 7, 7, 7, 7};
+        QuickSelect.nthElement(duplicates, 3);
+        assertEquals(7, duplicates[3]);
+
+        int[] extremes = {Integer.MAX_VALUE, 0, Integer.MIN_VALUE, -1, 1};
+        QuickSelect.nthElement(extremes, 0);
+        assertEquals(Integer.MIN_VALUE, extremes[0]);
+    }
+
+    @Test
+    void nthElementLongArray() {
+        long[] source = {10_000_000_000L, Long.MIN_VALUE, 0L, Long.MAX_VALUE, -5L, 42L};
+        long[] sorted = source.clone();
+        Arrays.sort(sorted);
+
+        for (int k = 0; k < source.length; k++) {
+            long[] copy = source.clone();
+            assertEquals(sorted[k], QuickSelect.select(copy, k));
+            for (int i = 0; i < k; i++) {
+                assertTrue(copy[i] <= copy[k]);
+            }
+            for (int i = k + 1; i < copy.length; i++) {
+                assertTrue(copy[i] >= copy[k]);
+            }
+        }
+    }
+
+    @Test
+    void nthElementDoubleArray() {
+        double[] source = {Double.NaN, -0.0, 0.0, -3.5, 2.25, Double.NEGATIVE_INFINITY};
+        double[] sorted = source.clone();
+        Arrays.sort(sorted);
+
+        for (int k = 0; k < source.length; k++) {
+            double[] copy = source.clone();
+            double actual = QuickSelect.select(copy, k);
+            assertEquals(Double.doubleToLongBits(sorted[k]), Double.doubleToLongBits(actual));
+            for (int i = 0; i < k; i++) {
+                assertTrue(Double.compare(copy[i], copy[k]) <= 0);
+            }
+            for (int i = k + 1; i < copy.length; i++) {
+                assertTrue(Double.compare(copy[i], copy[k]) >= 0);
+            }
+        }
+    }
+
+    @Test
+    void arrayValidationErrors() {
+        assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((Integer[]) null, 0));
+        assertThrows(IllegalArgumentException.class, () -> QuickSelect.nthElement(new Integer[] {}, 0));
+        assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((int[]) null, 0));
+        assertThrows(IllegalArgumentException.class, () -> QuickSelect.nthElement(new int[] {}, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> QuickSelect.nthElement(new int[] {1, 2}, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> QuickSelect.nthElement(new int[] {1, 2}, 2));
+        assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((long[]) null, 0));
+        assertThrows(IllegalArgumentException.class, () -> QuickSelect.nthElement(new long[] {}, 0));
+        assertThrows(NullPointerException.class, () -> QuickSelect.nthElement((double[]) null, 0));
+        assertThrows(IllegalArgumentException.class, () -> QuickSelect.nthElement(new double[] {}, 0));
+    }
+
+    private static <T> void assertPartitioned(List<T> list, int k, Comparator<? super T> cmp) {
+        T pivot = list.get(k);
+        for (int i = 0; i < k; i++) {
+            assertTrue(cmp.compare(list.get(i), pivot) <= 0);
+        }
+        for (int i = k + 1; i < list.size(); i++) {
+            assertTrue(cmp.compare(list.get(i), pivot) >= 0);
+        }
+    }
 
     private static List<Integer> generateRandomIntegers(int n) {
         return RANDOM.ints(n).boxed().collect(Collectors.toList());
