@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
@@ -22,7 +23,9 @@ import javax.crypto.spec.GCMParameterSpec;
 public final class AESEncryption {
     private static final int GCM_IV_LENGTH = 12;
     private static final int GCM_TAG_LENGTH = 128;
+    private static final int MIN_CIPHERTEXT_LENGTH = GCM_IV_LENGTH + GCM_TAG_LENGTH / Byte.SIZE;
     private static final char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private AESEncryption() {
     }
@@ -58,19 +61,30 @@ public final class AESEncryption {
     }
 
     /**
-     * Encrypts plainText in AES using the secret key
+     * Encrypts {@code plainText} (UTF-8) with AES-GCM using {@code secKey}.
      *
-     * @return byteCipherText (The encrypted text)
-     * @throws NoSuchPaddingException (from Cipher)
+     * <p>Each call generates a fresh 12-byte random IV and uses an explicit 128-bit (16-byte)
+     * GCM authentication tag. The returned byte array is formatted as
+     * {@code IV || ciphertext || authentication tag} (a 12-byte IV followed by the ciphertext
+     * and 16-byte authentication tag).
+     *
+     * @param plainText the plaintext string to encrypt
+     * @param secKey the AES secret key used for encryption
+     * @return byte array formatted as {@code IV || ciphertext || authentication tag}
      * @throws NoSuchAlgorithmException (from Cipher)
+     * @throws NoSuchPaddingException (from Cipher)
      * @throws InvalidKeyException (from Cipher)
-     * @throws BadPaddingException (from Cipher)
+     * @throws InvalidAlgorithmParameterException (from Cipher)
      * @throws IllegalBlockSizeException (from Cipher)
+     * @throws BadPaddingException (from Cipher)
      */
-    public static byte[] encryptText(String plainText, SecretKey secKey) throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
+    public static byte[] encryptText(String plainText, SecretKey secKey) throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
+        byte[] iv = new byte[GCM_IV_LENGTH];
+        SECURE_RANDOM.nextBytes(iv);
+
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.ENCRYPT_MODE, secKey);
-        byte[] iv = cipher.getIV();
+        GCMParameterSpec gcmParameterSpec = new GCMParameterSpec(GCM_TAG_LENGTH, iv);
+        cipher.init(Cipher.ENCRYPT_MODE, secKey, gcmParameterSpec);
         byte[] cipherBytes = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
 
         ByteBuffer buffer = ByteBuffer.allocate(iv.length + cipherBytes.length);
@@ -80,12 +94,25 @@ public final class AESEncryption {
     }
 
     /**
-     * Decrypts encrypted byte array using the key used for encryption.
+     * Decrypts a payload formatted as {@code IV || ciphertext || authentication tag} using
+     * {@code secKey}.
      *
-     * @return plainText
+     * <p>The payload must contain a 12-byte IV followed by the ciphertext and a 16-byte (128-bit)
+     * GCM authentication tag (at least 28 bytes in total).
+     *
+     * @param byteCipherText encrypted payload formatted as {@code IV || ciphertext || authentication tag}
+     * @param secKey the AES secret key used during encryption
+     * @return decrypted UTF-8 plaintext string
+     * @throws IllegalArgumentException if {@code byteCipherText} is {@code null} or shorter than 28 bytes
+     * @throws NoSuchAlgorithmException (from Cipher)
+     * @throws NoSuchPaddingException (from Cipher)
+     * @throws InvalidKeyException (from Cipher)
+     * @throws InvalidAlgorithmParameterException (from Cipher)
+     * @throws IllegalBlockSizeException (from Cipher)
+     * @throws BadPaddingException if authentication tag verification or decryption fails
      */
     public static String decryptText(byte[] byteCipherText, SecretKey secKey) throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException, InvalidAlgorithmParameterException {
-        if (byteCipherText.length < GCM_IV_LENGTH) {
+        if (byteCipherText == null || byteCipherText.length < MIN_CIPHERTEXT_LENGTH) {
             throw new IllegalArgumentException("Ciphertext is too short");
         }
         ByteBuffer buffer = ByteBuffer.wrap(byteCipherText);
