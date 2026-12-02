@@ -51,6 +51,9 @@ class SparseTableTest {
         assertEquals(15, st.query(5, 6));
         assertEquals(0, st.query(2, 2));
         assertEquals(24, st.query(3, 3));
+
+        SparseTable minValueGcd = SparseTable.ofGcd(new int[] {Integer.MIN_VALUE, 4});
+        assertEquals(4, minValueGcd.query(0, 1));
     }
 
     @Test
@@ -84,8 +87,8 @@ class SparseTableTest {
 
     @Test
     void testValidationAndOutOfBoundsExceptions() {
-        assertThrows(NullPointerException.class, () -> SparseTable.ofMin(null));
-        assertThrows(NullPointerException.class, () -> new SparseTable(new int[] {1}, null));
+        assertThrows(IllegalArgumentException.class, () -> SparseTable.ofMin(null));
+        assertThrows(IllegalArgumentException.class, () -> new SparseTable(new int[] {1}, null));
         assertThrows(IllegalArgumentException.class, () -> SparseTable.ofMin(new int[] {}));
 
         SparseTable st = SparseTable.ofMin(new int[] {1, 2, 3});

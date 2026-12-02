@@ -1,6 +1,5 @@
 package com.thealgorithms.datastructures.trees;
 
-import java.util.Objects;
 import java.util.function.IntBinaryOperator;
 
 /**
@@ -29,14 +28,14 @@ public final class SparseTable {
      *
      * @param array     non-empty input array (not modified or retained)
      * @param operation associative binary operator combining two elements
-     * @throws NullPointerException     if {@code array} or {@code operation} is {@code null}
-     * @throws IllegalArgumentException if {@code array} is empty
+     * @throws IllegalArgumentException if {@code array} is {@code null} or empty, or if {@code operation} is {@code null}
      */
     public SparseTable(int[] array, IntBinaryOperator operation) {
-        Objects.requireNonNull(array, "Input array must not be null.");
-        Objects.requireNonNull(operation, "Operation must not be null.");
-        if (array.length == 0) {
-            throw new IllegalArgumentException("Input array must not be empty.");
+        if (array == null || array.length == 0) {
+            throw new IllegalArgumentException("Input array must not be null or empty.");
+        }
+        if (operation == null) {
+            throw new IllegalArgumentException("Operation must not be null.");
         }
 
         this.length = array.length;
