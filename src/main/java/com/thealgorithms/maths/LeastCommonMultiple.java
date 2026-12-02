@@ -1,7 +1,6 @@
 package com.thealgorithms.maths;
 
 import java.math.BigInteger;
-import java.util.Objects;
 
 /**
  * Provides overflow-safe methods to compute the Least Common Multiple (LCM)
@@ -48,14 +47,12 @@ public final class LeastCommonMultiple {
      *
      * @param numbers non-empty array of integers
      * @return the least common multiple of all elements
-     * @throws NullPointerException     if {@code numbers} is {@code null}
-     * @throws IllegalArgumentException if {@code numbers} is empty
+     * @throws IllegalArgumentException if {@code numbers} is {@code null} or empty
      * @throws ArithmeticException      if the exact result overflows {@code int}
      */
     public static int lcm(int... numbers) {
-        Objects.requireNonNull(numbers, "Input array must not be null.");
-        if (numbers.length == 0) {
-            throw new IllegalArgumentException("At least one number is required.");
+        if (numbers == null || numbers.length == 0) {
+            throw new IllegalArgumentException("Input array must not be null or empty.");
         }
         for (int number : numbers) {
             if (number == 0) {
@@ -99,14 +96,12 @@ public final class LeastCommonMultiple {
      *
      * @param numbers non-empty array of {@code long} values
      * @return the least common multiple of all elements
-     * @throws NullPointerException     if {@code numbers} is {@code null}
-     * @throws IllegalArgumentException if {@code numbers} is empty
+     * @throws IllegalArgumentException if {@code numbers} is {@code null} or empty
      * @throws ArithmeticException      if the exact result overflows {@code long}
      */
     public static long lcm(long... numbers) {
-        Objects.requireNonNull(numbers, "Input array must not be null.");
-        if (numbers.length == 0) {
-            throw new IllegalArgumentException("At least one number is required.");
+        if (numbers == null || numbers.length == 0) {
+            throw new IllegalArgumentException("Input array must not be null or empty.");
         }
         for (long number : numbers) {
             if (number == 0L) {
@@ -129,11 +124,12 @@ public final class LeastCommonMultiple {
      * @param num1 the first number
      * @param num2 the second number
      * @return the least common multiple of {@code num1} and {@code num2}
-     * @throws NullPointerException if either argument is {@code null}
+     * @throws IllegalArgumentException if either argument is {@code null}
      */
     public static BigInteger lcm(BigInteger num1, BigInteger num2) {
-        Objects.requireNonNull(num1, "First number must not be null.");
-        Objects.requireNonNull(num2, "Second number must not be null.");
+        if (num1 == null || num2 == null) {
+            throw new IllegalArgumentException("Numbers must not be null.");
+        }
         if (num1.signum() == 0 || num2.signum() == 0) {
             return BigInteger.ZERO;
         }
@@ -147,17 +143,17 @@ public final class LeastCommonMultiple {
      *
      * @param numbers non-empty array of non-null {@link BigInteger} values
      * @return the least common multiple of all elements
-     * @throws NullPointerException     if {@code numbers} or any element is {@code null}
-     * @throws IllegalArgumentException if {@code numbers} is empty
+     * @throws IllegalArgumentException if {@code numbers} is {@code null}, empty, or contains {@code null}
      */
     public static BigInteger lcm(BigInteger... numbers) {
-        Objects.requireNonNull(numbers, "Input array must not be null.");
-        if (numbers.length == 0) {
-            throw new IllegalArgumentException("At least one number is required.");
+        if (numbers == null || numbers.length == 0) {
+            throw new IllegalArgumentException("Input array must not be null or empty.");
         }
         boolean hasZero = false;
         for (BigInteger number : numbers) {
-            Objects.requireNonNull(number, "Elements must not be null.");
+            if (number == null) {
+                throw new IllegalArgumentException("Elements must not be null.");
+            }
             if (number.signum() == 0) {
                 hasZero = true;
             }
