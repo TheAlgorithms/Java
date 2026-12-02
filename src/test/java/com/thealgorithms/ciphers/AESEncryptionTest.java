@@ -1,7 +1,6 @@
 package com.thealgorithms.ciphers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -96,7 +95,7 @@ public class AESEncryptionTest {
         byte[] cipher1 = AESEncryption.encryptText("Same Message", key);
         byte[] cipher2 = AESEncryption.encryptText("Same Message", key);
 
-        assertFalse(Arrays.equals(cipher1, cipher2), "Each encryption should use a fresh random IV");
+        assertTrue(!Arrays.equals(cipher1, cipher2), "Each encryption should use a fresh random IV");
         assertEquals("Same Message", AESEncryption.decryptText(cipher1, key));
         assertEquals("Same Message", AESEncryption.decryptText(cipher2, key));
     }
