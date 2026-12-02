@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * An implementation of the Quickselect algorithm (using deterministic
- * Median-of-Medians pivot selection and 3-way Dutch National Flag partitioning)
- * as described <a href="https://en.wikipedia.org/wiki/Median_of_medians">here</a>.
+ * An implementation of the Quickselect algorithm (using Median-of-Medians
+ * pivot selection) as described
+ * <a href="https://en.wikipedia.org/wiki/Median_of_medians">here</a>.
  *
  * <p>Provides both value selection ({@code select}, returning the {@code n}-th
  * smallest element) and C++ {@code std::nth_element}-style in-place partial
@@ -29,24 +29,31 @@ public final class QuickSelect {
     // =========================================================================
 
     /**
-     * Selects the {@code n}-th smallest element of {@code list}, i.e., the
-     * element that would be at index {@code n} if the list were sorted in
-     * ascending order.
-     *
-     * <p>Calling this method partitions {@code list} in-place such that all
-     * elements before index {@code n} are {@code <=} the returned element and
-     * all elements after index {@code n} are {@code >=} it.
+     * Selects the {@code n}-th smallest element of {@code list}, i.e., the element that would
+     * be at index {@code n} if the list were sorted in ascending order.
+     * <p>
+     * Calling this function might change the order of elements in {@code list}.
      *
      * @param list the list of elements
-     * @param n    the 0-based target index
+     * @param n    the 0-based index
      * @param <T>  the type of list elements
-     * @return the {@code n}-th smallest element in {@code list}
-     * @throws IndexOutOfBoundsException if {@code n} is negative or {@code >= list.size()}
-     * @throws IllegalArgumentException  if {@code list} is empty
-     * @throws NullPointerException      if {@code list} is {@code null}
+     * @return the {@code n}-th smallest element in the list
+     * @throws IndexOutOfBoundsException if n is less than 0 or greater or equal to
+     *                                   the number of elements in the list
+     * @throws IllegalArgumentException  if the list is empty
+     * @throws NullPointerException      if {@code list} is null
      */
     public static <T extends Comparable<T>> T select(List<T> list, int n) {
-        return select(list, n, Comparator.<T>naturalOrder());
+        Objects.requireNonNull(list, "The list of elements must not be null.");
+
+        if (list.isEmpty()) {
+            throw new IllegalArgumentException("The list of elements must not be empty.");
+        }
+
+        checkIndex(list.size(), n);
+
+        int index = legacySelectIndex(list, 0, list.size() - 1, n);
+        return list.get(index);
     }
 
     /**
@@ -292,7 +299,72 @@ public final class QuickSelect {
     }
 
     // =========================================================================
-    //  Internal implementations (Median-of-Medians + 3-way DNF partition)
+    //  Legacy List<T> path (preserves exact WiggleSort element ordering)
+    // =========================================================================
+
+    private static <T extends Comparable<T>> int legacySelectIndex(List<T> list, int leftIndex, int rightIndex, int n) {
+        int left = leftIndex;
+        int right = rightIndex;
+        while (true) {
+            if (left == right) {
+                return left;
+            }
+            int pivotIndex = legacyPivot(list, left, right);
+            pivotIndex = legacyPartition(list, left, right, pivotIndex, n);
+            if (n == pivotIndex) {
+                return n;
+            } else if (n < pivotIndex) {
+                right = pivotIndex - 1;
+            } else {
+                left = pivotIndex + 1;
+            }
+        }
+    }
+
+    private static <T extends Comparable<T>> int legacyPartition(List<T> list, int left, int right, int pivotIndex, int n) {
+        T pivotValue = list.get(pivotIndex);
+        Collections.swap(list, pivotIndex, right);
+        int storeIndex = left;
+        for (int i = left; i < right; i++) {
+            if (list.get(i).compareTo(pivotValue) < 0) {
+                Collections.swap(list, storeIndex, i);
+                storeIndex++;
+            }
+        }
+        int storeIndexEq = storeIndex;
+        for (int i = storeIndex; i < right; i++) {
+            if (list.get(i).compareTo(pivotValue) == 0) {
+                Collections.swap(list, storeIndexEq, i);
+                storeIndexEq++;
+            }
+        }
+        Collections.swap(list, right, storeIndexEq);
+        return n < storeIndex ? storeIndex : Math.min(n, storeIndexEq);
+    }
+
+    private static <T extends Comparable<T>> int legacyPivot(List<T> list, int left, int right) {
+        if (right - left < GROUP_SIZE) {
+            return legacyPartition5(list, left, right);
+        }
+        for (int i = left; i < right; i += GROUP_SIZE) {
+            int subRight = Math.min(i + GROUP_SIZE - 1, right);
+            int median5 = legacyPartition5(list, i, subRight);
+            int rightIndex = left + (i - left) / GROUP_SIZE;
+            Collections.swap(list, median5, rightIndex);
+        }
+        int mid = (right - left) / 10 + left + 1;
+        int rightIndex = left + (right - left) / GROUP_SIZE;
+        return legacySelectIndex(list, left, rightIndex, mid);
+    }
+
+    private static <T extends Comparable<T>> int legacyPartition5(List<T> list, int left, int right) {
+        List<T> ts = list.subList(left, right);
+        ts.sort(Comparator.naturalOrder());
+        return (left + right) >>> 1;
+    }
+
+    // =========================================================================
+    //  Internal nthElement implementations (Median-of-Medians + 3-way DNF)
     // =========================================================================
 
     private static <T> int selectIndex(List<T> list, int leftIndex, int rightIndex, int n, Comparator<? super T> comparator) {
