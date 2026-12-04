@@ -1,10 +1,12 @@
 package com.thealgorithms.geometry;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -26,7 +28,7 @@ public final class ConvexHull {
     }
 
     private static boolean checkPointOrientation(Point i, Point j, Point k) {
-        int detK = Point.orientation(i, j, k);
+        int detK = orientation(i, j, k);
         if (detK > 0) {
             return true; // pointsLeftOfIJ
         } else if (detK < 0) {
@@ -69,6 +71,7 @@ public final class ConvexHull {
      * @return the convex hull points in counter-clockwise order
      */
     public static List<Point> convexHullRecursive(List<Point> points) {
+        points = new ArrayList<>(new LinkedHashSet<>(points));
         if (points.size() < 3) {
             List<Point> result = new ArrayList<>(points);
             Collections.sort(result);
@@ -87,7 +90,7 @@ public final class ConvexHull {
         List<Point> lowerHull = new ArrayList<>();
 
         for (int i = 1; i < points.size() - 1; i++) {
-            int det = Point.orientation(leftMostPoint, rightMostPoint, points.get(i));
+            int det = orientation(leftMostPoint, rightMostPoint, points.get(i));
             if (det > 0) {
                 upperHull.add(points.get(i));
             } else if (det < 0) {
@@ -105,14 +108,14 @@ public final class ConvexHull {
     private static void constructHull(Collection<Point> points, Point left, Point right, Set<Point> convexSet) {
         if (!points.isEmpty()) {
             Point extremePoint = null;
-            int extremePointDistance = Integer.MIN_VALUE;
+            BigInteger extremePointDistance = null;
             List<Point> candidatePoints = new ArrayList<>();
 
             for (Point p : points) {
-                int det = Point.orientation(left, right, p);
-                if (det > 0) {
+                BigInteger det = cross(left, right, p);
+                if (det.signum() > 0) {
                     candidatePoints.add(p);
-                    if (det > extremePointDistance) {
+                    if (extremePointDistance == null || det.compareTo(extremePointDistance) > 0) {
                         extremePointDistance = det;
                         extremePoint = p;
                     }
@@ -154,54 +157,38 @@ public final class ConvexHull {
         sorted.remove(finalPivot);
 
         sorted.sort((p1, p2) -> {
-            int crossProduct = Point.orientation(finalPivot, p1, p2);
-
-            if (crossProduct == 0) {
-                // Collinear points: sort by distance from pivot (closer first for convex hull)
-                long dist1 = distanceSquared(finalPivot, p1);
-                long dist2 = distanceSquared(finalPivot, p2);
-                return Long.compare(dist1, dist2);
-            }
+            int crossProduct = orientation(finalPivot, p1, p2);
 
             // Positive cross product means p2 is counter-clockwise from p1
             // We want counter-clockwise order, so if p2 is CCW from p1, p1 should come first
             return -crossProduct;
         });
 
-        // Build result with pivot first, filtering out intermediate collinear points
+        // Hull vertices are strictly convex, so no two of them are collinear with the pivot.
         List<Point> result = new ArrayList<>();
         result.add(finalPivot);
-
-        if (!sorted.isEmpty()) {
-            // This loop iterates through the points sorted by angle.
-            // For points that are collinear with the pivot, we only want the one that is farthest away.
-            // The sort places closer points first.
-            for (int i = 0; i < sorted.size() - 1; i++) {
-                // Check the orientation of the pivot, the current point, and the next point.
-                int orientation = Point.orientation(finalPivot, sorted.get(i), sorted.get(i + 1));
-
-                // If the orientation is not 0, it means the next point (i+1) is at a new angle.
-                // Therefore, the current point (i) must be the farthest point at its angle. We keep it.
-                if (orientation != 0) {
-                    result.add(sorted.get(i));
-                }
-                // If the orientation is 0, the points are collinear. We discard the current point (i)
-                // because it is closer to the pivot than the next point (i+1).
-            }
-            // Always add the very last point from the sorted list. It is either the only point
-            // at its angle, or it's the farthest among a set of collinear points.
-            result.add(sorted.getLast());
-        }
+        result.addAll(sorted);
 
         return result;
     }
 
     /**
-     * Computes the squared distance between two points to avoid floating point operations.
+     * Cross product of (b - a) and (c - a), computed exactly. The coordinate differences are
+     * widened to long before they are multiplied, and the products can still be larger than a
+     * long, so BigInteger is used.
      */
-    private static long distanceSquared(Point p1, Point p2) {
-        long dx = (long) p1.x() - p2.x();
-        long dy = (long) p1.y() - p2.y();
-        return dx * dx + dy * dy;
+    private static BigInteger cross(Point a, Point b, Point c) {
+        BigInteger abx = BigInteger.valueOf((long) b.x() - a.x());
+        BigInteger aby = BigInteger.valueOf((long) b.y() - a.y());
+        BigInteger acx = BigInteger.valueOf((long) c.x() - a.x());
+        BigInteger acy = BigInteger.valueOf((long) c.y() - a.y());
+        return abx.multiply(acy).subtract(aby.multiply(acx));
+    }
+
+    /**
+     * Sign of the cross product of (b - a) and (c - a): positive when c is left of the line from a to b.
+     */
+    private static int orientation(Point a, Point b, Point c) {
+        return cross(a, b, c).signum();
     }
 }
