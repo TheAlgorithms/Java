@@ -19,41 +19,34 @@ class DarkSort {
             return unsorted;
         }
 
-        int max = findMax(unsorted); // Find the maximum value in the array
+        int min = unsorted[0];
+        int max = unsorted[0];
+        for (int value : unsorted) {
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+        }
 
-        // Create a temporary array for counting occurrences
-        int[] temp = new int[max + 1];
+        // Count from the smallest value so that negative numbers get a valid index
+        long range = (long) max - min + 1;
+        if (range > Integer.MAX_VALUE - 8) {
+            throw new IllegalArgumentException("The range of values is too large to sort");
+        }
+        int[] temp = new int[(int) range];
 
         // Count occurrences of each element
         for (int value : unsorted) {
-            temp[value]++;
+            temp[value - min]++;
         }
 
         // Reconstruct the sorted array
         int index = 0;
         for (int i = 0; i < temp.length; i++) {
             while (temp[i] > 0) {
-                unsorted[index++] = i;
+                unsorted[index++] = i + min;
                 temp[i]--;
             }
         }
 
         return unsorted;
-    }
-
-    /**
-     * Helper method to find the maximum value in an array.
-     *
-     * @param arr the array
-     * @return the maximum value
-     */
-    private int findMax(Integer[] arr) {
-        int max = arr[0];
-        for (int value : arr) {
-            if (value > max) {
-                max = value;
-            }
-        }
-        return max;
     }
 }
