@@ -33,7 +33,7 @@ public final class CountSetBits {
         int x = largestPowerOf2InNumber(n);
 
         // Total bits at position x: x * 2^(x-1)
-        int bitsAtPositionX = x * (1 << (x - 1));
+        int bitsAtPositionX = x * (1 << (x - 1)); // x is guaranteed < 31 by largestPowerOf2InNumber
 
         // Remaining numbers after 2^x
         int remainingNumbers = n - (1 << x) + 1;
@@ -52,7 +52,7 @@ public final class CountSetBits {
      */
     private static int largestPowerOf2InNumber(int n) {
         int position = 0;
-        while ((1 << position) <= n) {
+        while (position < 31 && (1 << position) <= n) {
             position++;
         }
         return position - 1;
