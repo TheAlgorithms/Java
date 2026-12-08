@@ -45,12 +45,7 @@ public final class QuickSelect {
      */
     public static <T extends Comparable<T>> T select(List<T> list, int n) {
         Objects.requireNonNull(list, "The list of elements must not be null.");
-
-        if (list.isEmpty()) {
-            throw new IllegalArgumentException("The list of elements must not be empty.");
-        }
-
-        checkIndex(list.size(), n);
+        validateRange(list.size(), n, "The list of elements must not be empty.");
 
         int index = legacySelectIndex(list, 0, list.size() - 1, n);
         return list.get(index);
@@ -107,11 +102,8 @@ public final class QuickSelect {
     public static <T> void nthElement(List<T> list, int n, Comparator<? super T> comparator) {
         Objects.requireNonNull(list, "The list of elements must not be null.");
         Objects.requireNonNull(comparator, "The comparator must not be null.");
-        if (list.isEmpty()) {
-            throw new IllegalArgumentException("The list of elements must not be empty.");
-        }
-        checkIndex(list.size(), n);
-        selectIndex(list, 0, list.size() - 1, n, comparator);
+        validateRange(list.size(), n, "The list of elements must not be empty.");
+        partitionList(list, n, comparator);
     }
 
     // =========================================================================
@@ -182,11 +174,8 @@ public final class QuickSelect {
     public static <T> void nthElement(T[] array, int n, Comparator<? super T> comparator) {
         Objects.requireNonNull(array, "The array must not be null.");
         Objects.requireNonNull(comparator, "The comparator must not be null.");
-        if (array.length == 0) {
-            throw new IllegalArgumentException("The array must not be empty.");
-        }
-        checkIndex(array.length, n);
-        selectIndex(Arrays.asList(array), 0, array.length - 1, n, comparator);
+        validateRange(array.length, n, "The array must not be empty.");
+        partitionList(Arrays.asList(array), n, comparator);
     }
 
     // =========================================================================
@@ -221,11 +210,8 @@ public final class QuickSelect {
      */
     public static void nthElement(int[] array, int n) {
         Objects.requireNonNull(array, "The array must not be null.");
-        if (array.length == 0) {
-            throw new IllegalArgumentException("The array must not be empty.");
-        }
-        checkIndex(array.length, n);
-        selectIndex(array, 0, array.length - 1, n);
+        validateRange(array.length, n, "The array must not be empty.");
+        selectIndex(0, array.length - 1, n, (i, j) -> Integer.compare(array[i], array[j]), (i, j) -> swap(array, i, j));
     }
 
     /**
@@ -255,11 +241,8 @@ public final class QuickSelect {
      */
     public static void nthElement(long[] array, int n) {
         Objects.requireNonNull(array, "The array must not be null.");
-        if (array.length == 0) {
-            throw new IllegalArgumentException("The array must not be empty.");
-        }
-        checkIndex(array.length, n);
-        selectIndex(array, 0, array.length - 1, n);
+        validateRange(array.length, n, "The array must not be empty.");
+        selectIndex(0, array.length - 1, n, (i, j) -> Long.compare(array[i], array[j]), (i, j) -> swap(array, i, j));
     }
 
     /**
@@ -291,11 +274,8 @@ public final class QuickSelect {
      */
     public static void nthElement(double[] array, int n) {
         Objects.requireNonNull(array, "The array must not be null.");
-        if (array.length == 0) {
-            throw new IllegalArgumentException("The array must not be empty.");
-        }
-        checkIndex(array.length, n);
-        selectIndex(array, 0, array.length - 1, n);
+        validateRange(array.length, n, "The array must not be empty.");
+        selectIndex(0, array.length - 1, n, (i, j) -> Double.compare(array[i], array[j]), (i, j) -> swap(array, i, j));
     }
 
     // =========================================================================
@@ -364,24 +344,41 @@ public final class QuickSelect {
     }
 
     // =========================================================================
-    //  Internal nthElement implementations (Median-of-Medians + 3-way DNF)
+    //  Shared Median-of-Medians + 3-way Dutch National Flag engine
     // =========================================================================
 
-    private static <T> int selectIndex(List<T> list, int leftIndex, int rightIndex, int n, Comparator<? super T> comparator) {
+    @FunctionalInterface
+    private interface IndexComparator {
+        int compare(int i, int j);
+    }
+
+    @FunctionalInterface
+    private interface IndexSwapper {
+        void swap(int i, int j);
+    }
+
+    private static <T> void partitionList(List<T> list, int n, Comparator<? super T> comparator) {
+        selectIndex(0, list.size() - 1, n, (i, j) -> comparator.compare(list.get(i), list.get(j)), (i, j) -> Collections.swap(list, i, j));
+    }
+
+    private static int selectIndex(int leftIndex, int rightIndex, int n, IndexComparator cmp, IndexSwapper swapper) {
         int left = leftIndex;
         int right = rightIndex;
         while (left < right) {
-            int pivotIndex = pivot(list, left, right, comparator);
-            T pivotValue = list.get(pivotIndex);
+            int pivotIndex = pivot(left, right, cmp, swapper);
+            swapper.swap(pivotIndex, left);
             int lt = left;
-            int i = left;
+            int i = left + 1;
             int gt = right;
             while (i <= gt) {
-                int cmp = comparator.compare(list.get(i), pivotValue);
-                if (cmp < 0) {
-                    Collections.swap(list, lt++, i++);
-                } else if (cmp > 0) {
-                    Collections.swap(list, i, gt--);
+                int order = cmp.compare(i, lt);
+                if (order < 0) {
+                    swapper.swap(lt, i);
+                    lt++;
+                    i++;
+                } else if (order > 0) {
+                    swapper.swap(i, gt);
+                    gt--;
                 } else {
                     i++;
                 }
@@ -397,195 +394,27 @@ public final class QuickSelect {
         return left;
     }
 
-    private static <T> int pivot(List<T> list, int left, int right, Comparator<? super T> comparator) {
+    private static int pivot(int left, int right, IndexComparator cmp, IndexSwapper swapper) {
         if (right - left < GROUP_SIZE) {
-            return partition5(list, left, right, comparator);
+            return partition5(left, right, cmp, swapper);
         }
         int writeIndex = left;
         for (int i = left; i <= right; i += GROUP_SIZE) {
             int subRight = Math.min(i + GROUP_SIZE - 1, right);
-            int median5 = partition5(list, i, subRight, comparator);
-            Collections.swap(list, median5, writeIndex);
+            int median5 = partition5(i, subRight, cmp, swapper);
+            swapper.swap(median5, writeIndex);
             writeIndex++;
         }
         int lastMedian = writeIndex - 1;
         int mid = left + ((lastMedian - left) >>> 1);
-        return selectIndex(list, left, lastMedian, mid, comparator);
+        return selectIndex(left, lastMedian, mid, cmp, swapper);
     }
 
-    private static <T> int partition5(List<T> list, int left, int right, Comparator<? super T> comparator) {
-        list.subList(left, right + 1).sort(comparator);
-        return left + ((right - left) >>> 1);
-    }
-
-    private static int selectIndex(int[] array, int leftIndex, int rightIndex, int n) {
-        int left = leftIndex;
-        int right = rightIndex;
-        while (left < right) {
-            int pivotValue = array[pivot(array, left, right)];
-            int lt = left;
-            int i = left;
-            int gt = right;
-            while (i <= gt) {
-                if (array[i] < pivotValue) {
-                    swap(array, lt++, i++);
-                } else if (array[i] > pivotValue) {
-                    swap(array, i, gt--);
-                } else {
-                    i++;
-                }
-            }
-            if (n < lt) {
-                right = lt - 1;
-            } else if (n > gt) {
-                left = gt + 1;
-            } else {
-                return n;
-            }
-        }
-        return left;
-    }
-
-    private static int pivot(int[] array, int left, int right) {
-        if (right - left < GROUP_SIZE) {
-            return partition5(array, left, right);
-        }
-        int writeIndex = left;
-        for (int i = left; i <= right; i += GROUP_SIZE) {
-            int subRight = Math.min(i + GROUP_SIZE - 1, right);
-            int median5 = partition5(array, i, subRight);
-            swap(array, median5, writeIndex);
-            writeIndex++;
-        }
-        int lastMedian = writeIndex - 1;
-        int mid = left + ((lastMedian - left) >>> 1);
-        return selectIndex(array, left, lastMedian, mid);
-    }
-
-    private static int partition5(int[] array, int left, int right) {
+    private static int partition5(int left, int right, IndexComparator cmp, IndexSwapper swapper) {
         for (int i = left + 1; i <= right; i++) {
-            int key = array[i];
-            int j = i - 1;
-            while (j >= left && array[j] > key) {
-                array[j + 1] = array[j];
-                j--;
+            for (int j = i; j > left && cmp.compare(j - 1, j) > 0; j--) {
+                swapper.swap(j - 1, j);
             }
-            array[j + 1] = key;
-        }
-        return left + ((right - left) >>> 1);
-    }
-
-    private static int selectIndex(long[] array, int leftIndex, int rightIndex, int n) {
-        int left = leftIndex;
-        int right = rightIndex;
-        while (left < right) {
-            long pivotValue = array[pivot(array, left, right)];
-            int lt = left;
-            int i = left;
-            int gt = right;
-            while (i <= gt) {
-                if (array[i] < pivotValue) {
-                    swap(array, lt++, i++);
-                } else if (array[i] > pivotValue) {
-                    swap(array, i, gt--);
-                } else {
-                    i++;
-                }
-            }
-            if (n < lt) {
-                right = lt - 1;
-            } else if (n > gt) {
-                left = gt + 1;
-            } else {
-                return n;
-            }
-        }
-        return left;
-    }
-
-    private static int pivot(long[] array, int left, int right) {
-        if (right - left < GROUP_SIZE) {
-            return partition5(array, left, right);
-        }
-        int writeIndex = left;
-        for (int i = left; i <= right; i += GROUP_SIZE) {
-            int subRight = Math.min(i + GROUP_SIZE - 1, right);
-            int median5 = partition5(array, i, subRight);
-            swap(array, median5, writeIndex);
-            writeIndex++;
-        }
-        int lastMedian = writeIndex - 1;
-        int mid = left + ((lastMedian - left) >>> 1);
-        return selectIndex(array, left, lastMedian, mid);
-    }
-
-    private static int partition5(long[] array, int left, int right) {
-        for (int i = left + 1; i <= right; i++) {
-            long key = array[i];
-            int j = i - 1;
-            while (j >= left && array[j] > key) {
-                array[j + 1] = array[j];
-                j--;
-            }
-            array[j + 1] = key;
-        }
-        return left + ((right - left) >>> 1);
-    }
-
-    private static int selectIndex(double[] array, int leftIndex, int rightIndex, int n) {
-        int left = leftIndex;
-        int right = rightIndex;
-        while (left < right) {
-            double pivotValue = array[pivot(array, left, right)];
-            int lt = left;
-            int i = left;
-            int gt = right;
-            while (i <= gt) {
-                int cmp = Double.compare(array[i], pivotValue);
-                if (cmp < 0) {
-                    swap(array, lt++, i++);
-                } else if (cmp > 0) {
-                    swap(array, i, gt--);
-                } else {
-                    i++;
-                }
-            }
-            if (n < lt) {
-                right = lt - 1;
-            } else if (n > gt) {
-                left = gt + 1;
-            } else {
-                return n;
-            }
-        }
-        return left;
-    }
-
-    private static int pivot(double[] array, int left, int right) {
-        if (right - left < GROUP_SIZE) {
-            return partition5(array, left, right);
-        }
-        int writeIndex = left;
-        for (int i = left; i <= right; i += GROUP_SIZE) {
-            int subRight = Math.min(i + GROUP_SIZE - 1, right);
-            int median5 = partition5(array, i, subRight);
-            swap(array, median5, writeIndex);
-            writeIndex++;
-        }
-        int lastMedian = writeIndex - 1;
-        int mid = left + ((lastMedian - left) >>> 1);
-        return selectIndex(array, left, lastMedian, mid);
-    }
-
-    private static int partition5(double[] array, int left, int right) {
-        for (int i = left + 1; i <= right; i++) {
-            double key = array[i];
-            int j = i - 1;
-            while (j >= left && Double.compare(array[j], key) > 0) {
-                array[j + 1] = array[j];
-                j--;
-            }
-            array[j + 1] = key;
         }
         return left + ((right - left) >>> 1);
     }
@@ -608,7 +437,10 @@ public final class QuickSelect {
         array[j] = tmp;
     }
 
-    private static void checkIndex(int size, int n) {
+    private static void validateRange(int size, int n, String emptyMessage) {
+        if (size == 0) {
+            throw new IllegalArgumentException(emptyMessage);
+        }
         if (n < 0) {
             throw new IndexOutOfBoundsException("The index must not be negative.");
         }

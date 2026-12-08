@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -322,6 +323,26 @@ class QuickSelectTest {
                 assertTrue(Double.compare(copy[i], copy[k]) >= 0);
             }
         }
+    }
+
+    @Test
+    void nthElementSingleElementOverloads() {
+        List<Integer> singleList = new ArrayList<>(Collections.singletonList(42));
+        assertEquals(42, QuickSelect.select(singleList, 0, Comparator.naturalOrder()));
+        QuickSelect.nthElement(singleList, 0);
+        assertEquals(42, singleList.get(0));
+
+        Integer[] singleObj = {42};
+        assertEquals(42, QuickSelect.select(singleObj, 0));
+
+        int[] singleInt = {42};
+        assertEquals(42, QuickSelect.select(singleInt, 0));
+
+        long[] singleLong = {42L};
+        assertEquals(42L, QuickSelect.select(singleLong, 0));
+
+        double[] singleDouble = {42.0};
+        assertEquals(42.0, QuickSelect.select(singleDouble, 0));
     }
 
     @Test
