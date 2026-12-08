@@ -203,4 +203,36 @@ public class BinarySearch2dArrayTest {
         int[] ans = BinarySearch2dArray.binarySearch(arr, target);
         assertArrayEquals(new int[] {-1, -1}, ans);
     }
+
+    @Test
+    public void binarySearch2dArrayTestTwoColumnsTargetInFirstColumn() {
+        int[][] arr = {{9, 23}, {26, 30}};
+        int target = 26;
+        int[] ans = BinarySearch2dArray.binarySearch(arr, target);
+        assertArrayEquals(new int[] {1, 0}, ans);
+    }
+
+    @Test
+    public void binarySearch2dArrayTestTwoColumnsTargetNotFound() {
+        int[][] arr = {{9, 23}, {26, 30}};
+        int target = 28;
+        int[] ans = BinarySearch2dArray.binarySearch(arr, target);
+        assertArrayEquals(new int[] {-1, -1}, ans);
+    }
+
+    @Test
+    public void binarySearch2dArrayTestTwoColumnsLargerMatrix() {
+        int[][] arr = {{1, 4}, {5, 8}, {9, 12}, {13, 16}};
+        int target = 13;
+        int[] ans = BinarySearch2dArray.binarySearch(arr, target);
+        assertArrayEquals(new int[] {3, 0}, ans);
+    }
+
+    @Test
+    public void binarySearch2dArrayTestTargetInValueGap() {
+        int[][] arr = {{1, 5, 9}, {10, 14, 18}, {20, 24, 28}};
+        int target = 7;
+        int[] ans = BinarySearch2dArray.binarySearch(arr, target);
+        assertArrayEquals(new int[] {-1, -1}, ans);
+    }
 }
