@@ -1,5 +1,6 @@
 package com.thealgorithms.datastructures.heaps;
 
+import java.util.Collections;
 import java.util.PriorityQueue;
 
 /**
@@ -21,7 +22,7 @@ public final class MedianFinder {
     }
 
     private PriorityQueue<Integer> minHeap = new PriorityQueue<>();
-    private PriorityQueue<Integer> maxHeap = new PriorityQueue<>((a, b) -> b - a);
+    private PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
 
     /**
      * Adds a new number to the data stream. The number is placed in the appropriate
@@ -52,7 +53,7 @@ public final class MedianFinder {
      */
     public double findMedian() {
         if (maxHeap.size() == minHeap.size()) {
-            return (maxHeap.peek() + minHeap.peek()) / 2.0;
+            return ((long) maxHeap.peek() + minHeap.peek()) / 2.0;
         }
         return maxHeap.peek();
     }
