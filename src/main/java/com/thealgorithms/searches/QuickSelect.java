@@ -1,10 +1,13 @@
 package com.thealgorithms.searches;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Objects;
+import java.util.RandomAccess;
 
 /**
  * An implementation of the Quickselect algorithm (using Median-of-Medians
@@ -16,6 +19,12 @@ import java.util.Objects;
  * sorting ({@code nthElement}) for {@link List}, object arrays ({@code T[]}),
  * and primitive arrays ({@code int[]}, {@code long[]}, {@code double[]}) in
  * worst-case {@code O(n)} time.
+ *
+ * <p>Arrays and {@link RandomAccess} lists are partitioned directly in-place
+ * with {@code O(log n)} auxiliary stack space. Non-{@link RandomAccess} lists
+ * (such as {@link java.util.LinkedList}) are copied into a temporary
+ * {@link ArrayList} for selection and written back sequentially so execution
+ * remains worst-case {@code O(n)} time (using {@code O(n)} auxiliary space).
  */
 public final class QuickSelect {
 
@@ -33,6 +42,9 @@ public final class QuickSelect {
      * be at index {@code n} if the list were sorted in ascending order.
      * <p>
      * Calling this function might change the order of elements in {@code list}.
+     * Runs in worst-case {@code O(n)} time (in-place for {@link RandomAccess} lists;
+     * non-{@link RandomAccess} lists use an {@code O(n)} temporary buffer to avoid
+     * quadratic indexed lookups).
      *
      * @param list the list of elements
      * @param n    the 0-based index
@@ -44,11 +56,7 @@ public final class QuickSelect {
      * @throws NullPointerException      if {@code list} is null
      */
     public static <T extends Comparable<T>> T select(List<T> list, int n) {
-        Objects.requireNonNull(list, "The list of elements must not be null.");
-        validateRange(list.size(), n, "The list of elements must not be empty.");
-
-        int index = legacySelectIndex(list, 0, list.size() - 1, n);
-        return list.get(index);
+        return select(list, n, Comparator.<T>naturalOrder());
     }
 
     /**
@@ -89,7 +97,9 @@ public final class QuickSelect {
     /**
      * Rearranges {@code list} in-place according to {@code comparator} so that
      * {@code list.get(n)} holds the element that would appear at index {@code n}
-     * in sorted order.
+     * in sorted order. Runs in worst-case {@code O(n)} time ({@link RandomAccess}
+     * lists use {@code O(log n)} stack space; non-{@link RandomAccess} lists use
+     * an {@code O(n)} temporary buffer to avoid quadratic indexed access).
      *
      * @param list       the list to partially sort in-place
      * @param n          the 0-based target index
@@ -279,71 +289,6 @@ public final class QuickSelect {
     }
 
     // =========================================================================
-    //  Legacy List<T> path (preserves exact WiggleSort element ordering)
-    // =========================================================================
-
-    private static <T extends Comparable<T>> int legacySelectIndex(List<T> list, int leftIndex, int rightIndex, int n) {
-        int left = leftIndex;
-        int right = rightIndex;
-        while (true) {
-            if (left == right) {
-                return left;
-            }
-            int pivotIndex = legacyPivot(list, left, right);
-            pivotIndex = legacyPartition(list, left, right, pivotIndex, n);
-            if (n == pivotIndex) {
-                return n;
-            } else if (n < pivotIndex) {
-                right = pivotIndex - 1;
-            } else {
-                left = pivotIndex + 1;
-            }
-        }
-    }
-
-    private static <T extends Comparable<T>> int legacyPartition(List<T> list, int left, int right, int pivotIndex, int n) {
-        T pivotValue = list.get(pivotIndex);
-        Collections.swap(list, pivotIndex, right);
-        int storeIndex = left;
-        for (int i = left; i < right; i++) {
-            if (list.get(i).compareTo(pivotValue) < 0) {
-                Collections.swap(list, storeIndex, i);
-                storeIndex++;
-            }
-        }
-        int storeIndexEq = storeIndex;
-        for (int i = storeIndex; i < right; i++) {
-            if (list.get(i).compareTo(pivotValue) == 0) {
-                Collections.swap(list, storeIndexEq, i);
-                storeIndexEq++;
-            }
-        }
-        Collections.swap(list, right, storeIndexEq);
-        return n < storeIndex ? storeIndex : Math.min(n, storeIndexEq);
-    }
-
-    private static <T extends Comparable<T>> int legacyPivot(List<T> list, int left, int right) {
-        if (right - left < GROUP_SIZE) {
-            return legacyPartition5(list, left, right);
-        }
-        for (int i = left; i < right; i += GROUP_SIZE) {
-            int subRight = Math.min(i + GROUP_SIZE - 1, right);
-            int median5 = legacyPartition5(list, i, subRight);
-            int rightIndex = left + (i - left) / GROUP_SIZE;
-            Collections.swap(list, median5, rightIndex);
-        }
-        int mid = (right - left) / 10 + left + 1;
-        int rightIndex = left + (right - left) / GROUP_SIZE;
-        return legacySelectIndex(list, left, rightIndex, mid);
-    }
-
-    private static <T extends Comparable<T>> int legacyPartition5(List<T> list, int left, int right) {
-        List<T> ts = list.subList(left, right);
-        ts.sort(Comparator.naturalOrder());
-        return (left + right) >>> 1;
-    }
-
-    // =========================================================================
     //  Shared Median-of-Medians + 3-way Dutch National Flag engine
     // =========================================================================
 
@@ -358,7 +303,19 @@ public final class QuickSelect {
     }
 
     private static <T> void partitionList(List<T> list, int n, Comparator<? super T> comparator) {
-        selectIndex(0, list.size() - 1, n, (i, j) -> comparator.compare(list.get(i), list.get(j)), (i, j) -> Collections.swap(list, i, j));
+        if (list.size() == 1) {
+            return;
+        }
+        // Buffer sequential lists into a RandomAccess list so indexed partitioning stays worst-case O(n).
+        List<T> target = list instanceof RandomAccess ? list : new ArrayList<>(list);
+        selectIndex(0, target.size() - 1, n, (i, j) -> comparator.compare(target.get(i), target.get(j)), (i, j) -> Collections.swap(target, i, j));
+        if (target != list) {
+            ListIterator<T> it = list.listIterator();
+            for (T element : target) {
+                it.next();
+                it.set(element);
+            }
+        }
     }
 
     private static int selectIndex(int leftIndex, int rightIndex, int n, IndexComparator cmp, IndexSwapper swapper) {

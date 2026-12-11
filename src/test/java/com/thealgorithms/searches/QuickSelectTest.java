@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -332,6 +333,9 @@ class QuickSelectTest {
         QuickSelect.nthElement(singleList, 0);
         assertEquals(42, singleList.get(0));
 
+        List<Integer> singleLinkedList = new LinkedList<>(Collections.singletonList(42));
+        assertEquals(42, QuickSelect.select(singleLinkedList, 0));
+
         Integer[] singleObj = {42};
         assertEquals(42, QuickSelect.select(singleObj, 0));
 
@@ -343,6 +347,22 @@ class QuickSelectTest {
 
         double[] singleDouble = {42.0};
         assertEquals(42.0, QuickSelect.select(singleDouble, 0));
+    }
+
+    @Test
+    void nonRandomAccessLinkedListPartitionsInPlace() {
+        List<Integer> source = generateRandomIntegers(40);
+        List<Integer> sorted = getSortedCopyOfList(source);
+
+        LinkedList<Integer> linked = new LinkedList<>(source);
+        int medianIndex = source.size() / 2;
+        assertEquals(sorted.get(medianIndex), QuickSelect.select(linked, medianIndex));
+        assertPartitioned(linked, medianIndex, Comparator.naturalOrder());
+
+        LinkedList<Integer> reversed = new LinkedList<>(source);
+        QuickSelect.nthElement(reversed, 5, Comparator.reverseOrder());
+        assertEquals(sorted.get(source.size() - 6), reversed.get(5));
+        assertPartitioned(reversed, 5, Comparator.reverseOrder());
     }
 
     @Test
