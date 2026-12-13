@@ -77,4 +77,22 @@ class SearchInRotatedArrayTest {
         assertEquals(0, SearchInRotatedArray.search(arr, 2));
         assertEquals(1, SearchInRotatedArray.search(arr, 1));
     }
+
+    @Test
+    void testTargetInSortedRightHalf() {
+        int[] arr = {6, 7, 1, 2, 3, 4, 5};
+        assertEquals(5, SearchInRotatedArray.search(arr, 4));
+    }
+
+    @Test
+    void testTargetGreaterThanRightBoundary() {
+        int[] arr = {6, 7, 1, 2, 3, 4, 5};
+        assertEquals(1, SearchInRotatedArray.search(arr, 7));
+    }
+
+    @Test
+    void testTargetLessThanMiddleElement() {
+        int[] arr = {6, 7, 1, 2, 3, 4, 5};
+        assertEquals(2, SearchInRotatedArray.search(arr, 1));
+    }
 }
