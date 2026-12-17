@@ -16,7 +16,7 @@ import java.util.Set;
  */
 public final class RecamanSequence {
 
-  private RecamanSequence() {}
+  private RecamanSequence() { }
 
   /**
    * Generates the first {@code terms} terms of Recaman's sequence.
