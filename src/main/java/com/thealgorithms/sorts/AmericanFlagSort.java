@@ -88,6 +88,6 @@ public final class AmericanFlagSort {
     }
 
     private static int digit(int number, int exponent) {
-        return (number / exponent) % BASE;
+        return number / exponent % BASE;
     }
 }
