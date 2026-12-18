@@ -26,17 +26,17 @@ public final class RecamanSequence {
      * @return the first {@code terms} terms, starting with a(0) = 0
      * @throws IllegalArgumentException if {@code terms} is negative
      */
-        public static List<Integer> generate(final int terms) {
-            if (terms < 0) {
-                throw new IllegalArgumentException("terms must not be negative");
-            }
-            final List<Integer> sequence = new ArrayList<>(terms);
-            final Set<Integer> seen = new HashSet<>();
-            int current = 0;
-            for (int n = 0; n < terms; n++) {
-                if (n > 0) {
-                    final int candidate = current - n;
-                    current = candidate > 0 && !seen.contains(candidate) ? candidate : current + n;
+    public static List<Integer> generate(final int terms) {
+        if (terms < 0) {
+            throw new IllegalArgumentException("terms must not be negative");
+        }
+        final List<Integer> sequence = new ArrayList<>(terms);
+        final Set<Integer> seen = new HashSet<>();
+        int current = 0;
+        for (int n = 0; n < terms; n++) {
+            if (n > 0) {
+                final int candidate = current - n;
+                current = candidate > 0 && !seen.contains(candidate) ? candidate : current + n;
                 }
                 sequence.add(current);
                 seen.add(current);
