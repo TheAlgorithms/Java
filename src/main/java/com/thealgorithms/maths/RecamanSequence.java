@@ -38,9 +38,9 @@ public final class RecamanSequence {
                 final int candidate = current - n;
                 current = candidate > 0 && !seen.contains(candidate) ? candidate : current + n;
                 }
-                sequence.add(current);
-                seen.add(current);
+            sequence.add(current);
+            seen.add(current);
             }
-            return sequence;
+        return sequence;
     }
 }
