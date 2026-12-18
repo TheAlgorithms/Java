@@ -15,10 +15,10 @@ import java.util.Set;
  * @see <a href="https://en.wikipedia.org/wiki/Recam%C3%A1n%27s_variant">Recaman's variant</a>
  */
 public final class RecamanSequence {
-    
+
     private RecamanSequence() {
     }
-    
+
     /**
      * Generates the first {@code terms} terms of Recaman's sequence.
      *
@@ -32,15 +32,15 @@ public final class RecamanSequence {
             }
             final List<Integer> sequence = new ArrayList<>(terms);
             final Set<Integer> seen = new HashSet<>();
-                int current = 0;
-                for (int n = 0; n < terms; n++) {
-                    if (n > 0) {
-                        final int candidate = current - n;
-                        current = candidate > 0 && !seen.contains(candidate) ? candidate : current + n;
-                    }
-                    sequence.add(current);
-                    seen.add(current);
+            int current = 0;
+            for (int n = 0; n < terms; n++) {
+                if (n > 0) {
+                    final int candidate = current - n;
+                    current = candidate > 0 && !seen.contains(candidate) ? candidate : current + n;
                 }
-                return sequence;
-        }
+                sequence.add(current);
+                seen.add(current);
+            }
+            return sequence;
+    }
 }
