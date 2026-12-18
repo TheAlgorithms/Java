@@ -37,10 +37,10 @@ public final class RecamanSequence {
             if (n > 0) {
                 final int candidate = current - n;
                 current = candidate > 0 && !seen.contains(candidate) ? candidate : current + n;
-                }
+            }
             sequence.add(current);
             seen.add(current);
-            }
+        }
         return sequence;
     }
 }
