@@ -18,7 +18,7 @@ public final class RecamanSequence {
     
     private RecamanSequence() {
     }
-
+    
     /**
      * Generates the first {@code terms} terms of Recaman's sequence.
      *
@@ -43,4 +43,4 @@ public final class RecamanSequence {
                 }
                 return sequence;
         }
-    }
+}
