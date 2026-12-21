@@ -41,7 +41,7 @@ class InterpolationSearch {
             }
             // Probing the position with keeping
             // uniform distribution in mind.
-            int pos = start + (int) (((long) (end - start) * (key - array[start])) / ((long) array[end] - array[start]));
+            int pos = start + (int) (((end - start) * ((long) key - array[start])) / ((long) array[end] - array[start]));
 
             // Condition of target found
             if (array[pos] == key) {

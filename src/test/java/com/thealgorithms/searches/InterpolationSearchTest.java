@@ -98,4 +98,13 @@ class InterpolationSearchTest {
         assertEquals(0, interpolationSearch.find(new int[] {2, 2, 2, 2}, 2));
         assertEquals(3, interpolationSearch.find(new int[] {0, 1, 2, 4}, 4));
     }
+
+    @Test
+    void testInterpolationSearchAcrossFullIntegerRange() {
+        InterpolationSearch search = new InterpolationSearch();
+        int[] array = {Integer.MIN_VALUE, 0, Integer.MAX_VALUE};
+        assertEquals(1, search.find(array, 0));
+        assertEquals(2, search.find(array, Integer.MAX_VALUE));
+        assertEquals(-1, search.find(array, 1));
+    }
 }
