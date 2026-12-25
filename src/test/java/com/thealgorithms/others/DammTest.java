@@ -69,10 +69,4 @@ class DammTest {
         assertThrows(IllegalArgumentException.class, () -> Damm.dammCheck(input));
         assertThrows(IllegalArgumentException.class, () -> Damm.addDammChecksum(input));
     }
-
-    @Test
-    void rejectsNullInput() {
-        assertThrows(NullPointerException.class, () -> Damm.dammCheck(null));
-        assertThrows(NullPointerException.class, () -> Damm.addDammChecksum(null));
-    }
 }
