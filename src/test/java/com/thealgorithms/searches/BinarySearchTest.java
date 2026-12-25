@@ -191,4 +191,40 @@ class BinarySearchTest {
         int expectedIndex = 2; // Index of the element
         assertEquals(expectedIndex, binarySearch.find(array, key), "The index of the element should be 2.");
     }
+
+    /**
+     * Test for binary search with a null key.
+     */
+    @Test
+    void testBinarySearchNullKey() {
+        BinarySearch binarySearch = new BinarySearch();
+        Integer[] array = {1, 2, 3, 4, 5};
+        Integer key = null;
+        int expectedIndex = -1;
+        assertEquals(expectedIndex, binarySearch.find(array, key), "A null key should return -1.");
+    }
+
+    /**
+     * Test for binary search with minimum and maximum integer values.
+     */
+    @Test
+    void testBinarySearchIntegerBoundaries() {
+        BinarySearch binarySearch = new BinarySearch();
+        Integer[] array = {Integer.MIN_VALUE, -1, 0, 1, Integer.MAX_VALUE};
+
+        assertEquals(0, binarySearch.find(array, Integer.MIN_VALUE), "The minimum integer value should be found at index 0.");
+        assertEquals(4, binarySearch.find(array, Integer.MAX_VALUE), "The maximum integer value should be found at index 4.");
+    }
+
+    /**
+     * Test for binary search when the key is missing within the array's range.
+     */
+    @Test
+    void testBinarySearchMissingElementWithinRange() {
+        BinarySearch binarySearch = new BinarySearch();
+        Integer[] array = {10, 20, 30, 40, 50};
+        int key = 25;
+        int expectedIndex = -1;
+        assertEquals(expectedIndex, binarySearch.find(array, key), "A missing element within the range should return -1.");
+    }
 }

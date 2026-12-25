@@ -18,10 +18,9 @@ import com.thealgorithms.devutils.searches.SearchAlgorithm;
  * half - If middle element is greater than target: Search the left half 4. Repeat until element is
  * found or search space is exhausted
  *
- * <p>Performance Analysis: - Best-case time complexity: O(1) - Element found at middle on first
- * try - Average-case time complexity: O(log n) - Most common scenario - Worst-case time
- * complexity: O(log n) - Element not found or at extreme end - Space complexity: O(1) - Only uses
- * a constant amount of extra space
+ * <p>The best case takes O(1) time when the first midpoint matches. Each recursive call
+ * halves the search range, so the worst case takes O(log n) time and O(log n) stack space.
+ * For O(1) auxiliary space, use {@link IterativeBinarySearch}.
  *
  * <p>Example Walkthrough: Array: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19] Target: 7
  *
@@ -103,11 +102,8 @@ class BinarySearch implements SearchAlgorithm {
             return -1; // Key not found in the array
         }
 
-        // Calculate middle index
-        // Using (left + right) / 2 could cause integer overflow for large arrays
-        // So we use: left + (right - left) / 2 which is mathematically equivalent
-        // but prevents overflow
-        int median = (left + right) >>> 1; // Unsigned right shift is faster division by 2
+        // The unsigned shift halves the sum of two nonnegative indices even if the signed sum overflows.
+        int median = (left + right) >>> 1;
 
         // Get the value at middle position for comparison
         int comp = key.compareTo(array[median]);
