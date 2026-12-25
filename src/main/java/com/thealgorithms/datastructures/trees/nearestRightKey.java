@@ -30,22 +30,21 @@ final class NearestRightKey {
     }
 
     public static int nearestRightKey(NRKTree root, int x0) {
-        // Check whether tree is empty
+        Integer result = findNearestRightKey(root, x0);
+        return result != null ? result : 0;
+    }
+
+    private static Integer findNearestRightKey(NRKTree root, int x0) {
         if (root == null) {
-            return 0;
-        } else {
-            if (root.data - x0 > 0) {
-                // Go left
-                int temp = nearestRightKey(root.left, x0);
-                if (temp == 0) {
-                    return root.data;
-                }
-                return temp;
-            } else {
-                // Go right
-                return nearestRightKey(root.right, x0);
-            }
+            return null;
         }
+        if (root.data > x0) {
+            // Go left to find a smaller key that is still greater than x0
+            Integer leftCandidate = findNearestRightKey(root.left, x0);
+            return leftCandidate != null ? leftCandidate : root.data;
+        }
+        // Go right
+        return findNearestRightKey(root.right, x0);
     }
 }
 
