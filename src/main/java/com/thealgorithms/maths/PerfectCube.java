@@ -16,7 +16,8 @@ public final class PerfectCube {
      */
     public static boolean isPerfectCube(int number) {
         number = Math.abs(number); // converting negative number to positive number
-        int a = (int) Math.pow(number, 1.0 / 3);
+        // Math.pow(64, 1.0 / 3) is 3.9999999999999996, so round to the nearest integer instead of truncating
+        int a = (int) Math.round(Math.pow(number, 1.0 / 3));
         return a * a * a == number;
     }
 
