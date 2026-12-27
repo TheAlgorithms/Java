@@ -3,12 +3,12 @@ package com.thealgorithms.datastructures.lists;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 public class SinglyLinkedListTest {
@@ -284,9 +284,9 @@ public class SinglyLinkedListTest {
         list.clear();
         assertTrue(list.isEmpty());
         assertNull(list.getHead());
-        assertThrows(IndexOutOfBoundsException.class, list::delete);
-        assertThrows(IndexOutOfBoundsException.class, () -> list.getNth(0));
-        assertThrows(IndexOutOfBoundsException.class, () -> list.insertNth(10, -1));
+        Assertions.assertThrows(IndexOutOfBoundsException.class, list::delete);
+        Assertions.assertThrows(IndexOutOfBoundsException.class, () -> list.getNth(0));
+        Assertions.assertThrows(IndexOutOfBoundsException.class, () -> list.insertNth(10, -1));
     }
 
     @Test
@@ -309,10 +309,7 @@ public class SinglyLinkedListTest {
     @Test
     void setHeadUpdatesSize() {
         SinglyLinkedList list = new SinglyLinkedList();
-        SinglyLinkedListNode head = new SinglyLinkedListNode(
-            10,
-            new SinglyLinkedListNode(20, new SinglyLinkedListNode(30))
-        );
+        SinglyLinkedListNode head = new SinglyLinkedListNode(10, new SinglyLinkedListNode(20, new SinglyLinkedListNode(30)));
 
         list.setHead(head);
 
@@ -320,5 +317,4 @@ public class SinglyLinkedListTest {
         assertEquals(3, list.size());
         assertEquals(20, list.getNth(1));
     }
-
 }
