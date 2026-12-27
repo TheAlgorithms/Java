@@ -317,4 +317,18 @@ public class SinglyLinkedListTest {
         assertEquals(3, list.size());
         assertEquals(20, list.getNth(1));
     }
+
+    @Test
+    void setHeadWithLoopSetsSizeToZero() {
+        SinglyLinkedListNode first = new SinglyLinkedListNode(1);
+        SinglyLinkedListNode second = new SinglyLinkedListNode(2);
+        first.next = second;
+        second.next = first;
+
+        SinglyLinkedList list = new SinglyLinkedList();
+        list.setHead(first);
+
+        assertTrue(list.detectLoop());
+        assertEquals(0, list.size());
+    }
 }
