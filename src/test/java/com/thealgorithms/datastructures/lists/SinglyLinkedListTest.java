@@ -3,6 +3,7 @@ package com.thealgorithms.datastructures.lists;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -166,6 +167,7 @@ public class SinglyLinkedListTest {
     }
     // This is Recursive Reverse List Test
     // Test to check whether the method reverseListRec() works fine
+    @Test
     void recursiveReverseList() {
         // Create a linked list: 1 -> 2 -> 3 -> 4 -> 5
         SinglyLinkedList list = createSampleList(5);
@@ -257,4 +259,66 @@ public class SinglyLinkedListTest {
         SinglyLinkedList list = new SinglyLinkedList();
         assertEquals(0, list.count());
     }
+
+    @Test
+    void insertAndDeleteOperationsTest() {
+        SinglyLinkedList list = new SinglyLinkedList();
+        list.insertHead(5);
+        list.insertHead(7);
+        list.insertHead(10);
+        list.insert(3);
+        list.insertNth(1, 4);
+        assertEquals("10->7->5->3->1", list.toString());
+        assertEquals(5, list.size());
+        assertEquals(10, list.getNth(0));
+        assertEquals(5, list.getNth(2));
+        assertEquals(1, list.getNth(4));
+
+        list.deleteHead();
+        list.deleteNth(1);
+        list.delete();
+        assertEquals("7->3", list.toString());
+        assertEquals(2, list.size());
+        assertEquals(list.size(), list.count());
+
+        list.clear();
+        assertTrue(list.isEmpty());
+        assertNull(list.getHead());
+        assertThrows(IndexOutOfBoundsException.class, list::delete);
+        assertThrows(IndexOutOfBoundsException.class, () -> list.getNth(0));
+        assertThrows(IndexOutOfBoundsException.class, () -> list.insertNth(10, -1));
+    }
+
+    @Test
+    void deleteDuplicatesUpdatesSize() {
+        SinglyLinkedList list = new SinglyLinkedList();
+        list.insert(1);
+        list.insert(1);
+        list.insert(2);
+        list.insert(3);
+        list.insert(3);
+        list.insert(3);
+
+        list.deleteDuplicates();
+
+        assertEquals("1->2->3", list.toString());
+        assertEquals(3, list.size());
+        assertEquals(3, list.getNth(2));
+    }
+
+    @Test
+    void setHeadUpdatesSize() {
+        SinglyLinkedList list = new SinglyLinkedList();
+        SinglyLinkedListNode head = new SinglyLinkedListNode(
+            10,
+            new SinglyLinkedListNode(20, new SinglyLinkedListNode(30))
+        );
+
+        list.setHead(head);
+
+        assertFalse(list.isEmpty());
+        assertEquals(3, list.size());
+        assertEquals(20, list.getNth(1));
+    }
+
 }
