@@ -218,7 +218,6 @@ public class SinglyLinkedList implements Iterable<Integer> {
         this.size = newSize;
     }
 
-
     /**
      * Calculate the count of the list manually
      *
