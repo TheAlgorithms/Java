@@ -41,7 +41,8 @@ public class RomanNumeralUtilTest {
         "777, DCCLXXVII",
         "888, DCCCLXXXVIII",
     })
-    void testRepeatedDigits(int number, String expected) {
+    void
+    testRepeatedDigits(int number, String expected) {
         assertEquals(expected, RomanNumeralUtil.generate(number));
     }
 
