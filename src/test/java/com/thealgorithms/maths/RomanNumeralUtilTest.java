@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 public class RomanNumeralUtilTest {
 
@@ -22,13 +24,31 @@ public class RomanNumeralUtilTest {
         assertEquals("CD", RomanNumeralUtil.generate(400));
         assertEquals("CM", RomanNumeralUtil.generate(900));
         assertEquals("MCMXCIV", RomanNumeralUtil.generate(1994));
+    }
+
+    @Test
+    void testMixedNumbers() {
         assertEquals("MMXXVI", RomanNumeralUtil.generate(2026));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "111, CXI",
+        "222, CCXXII",
+        "333, CCCXXXIII",
+        "555, DLV",
+        "666, DCLXVI",
+        "777, DCCLXXVII",
+        "888, DCCCLXXXVIII",
+    })
+    void testRepeatedDigits(int number, String expected) {
+        assertEquals(expected, RomanNumeralUtil.generate(number));
     }
 
     @Test
     void testRangeBoundaries() {
         assertEquals("MMMCMXCIX", RomanNumeralUtil.generate(3999));
-        // The documented range goes up to 5999, past the usual 3999 limit.
+        // The supported range goes up to 5999, past the usual 3999 limit.
         assertEquals("MMMM", RomanNumeralUtil.generate(4000));
         assertEquals("MMMMMCMXCIX", RomanNumeralUtil.generate(5999));
     }
