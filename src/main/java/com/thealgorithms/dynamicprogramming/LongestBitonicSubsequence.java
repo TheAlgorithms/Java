@@ -1,4 +1,3 @@
-
 package com.thealgorithms.dynamicprogramming;
 
 public final class LongestBitonicSubsequence {
@@ -7,6 +6,10 @@ public final class LongestBitonicSubsequence {
     }
 
     public static int longestBitonicSubsequence(int[] array) {
+        if (array == null) {
+            throw new IllegalArgumentException("Array must not be null.");
+        }
+
         int n = array.length;
 
         if (n == 0) {

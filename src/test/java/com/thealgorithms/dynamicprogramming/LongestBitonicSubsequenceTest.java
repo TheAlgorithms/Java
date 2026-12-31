@@ -1,7 +1,7 @@
-
 package com.thealgorithms.dynamicprogramming;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -47,5 +47,10 @@ class LongestBitonicSubsequenceTest {
     void testAllEqualElements() {
         int[] array = {4, 4, 4, 4};
         assertEquals(1, LongestBitonicSubsequence.longestBitonicSubsequence(array));
+    }
+
+    @Test
+    void testNullArray() {
+        assertThrows(IllegalArgumentException.class, () -> LongestBitonicSubsequence.longestBitonicSubsequence(null));
     }
 }
