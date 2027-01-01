@@ -16,4 +16,11 @@ public class KthElementFinderTest {
         int[] nums = {7, 10, 4, 3, 20, 15};
         assertEquals(7, KthElementFinder.findKthSmallest(nums, 3));
     }
+
+    @Test
+    public void testFindKthSmallestWithIntegerExtremes() {
+        int[] nums = {Integer.MIN_VALUE, Integer.MAX_VALUE};
+        assertEquals(Integer.MIN_VALUE, KthElementFinder.findKthSmallest(nums, 1));
+        assertEquals(Integer.MAX_VALUE, KthElementFinder.findKthSmallest(nums, 2));
+    }
 }
