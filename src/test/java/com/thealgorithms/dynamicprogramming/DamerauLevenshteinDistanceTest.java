@@ -120,6 +120,15 @@ class DamerauLevenshteinDistanceTest {
     }
 
     @Test
+    @DisplayName("Should count the deletion of a repeated character")
+    void testRepeatedCharacterDeletion() {
+        assertEquals(1, DamerauLevenshteinDistance.distance("hello", "helo"));
+        assertEquals(1, DamerauLevenshteinDistance.distance("helo", "hello"));
+        assertEquals(1, DamerauLevenshteinDistance.distance("book", "bok"));
+        assertEquals(3, DamerauLevenshteinDistance.distance("aaaa", "a"));
+    }
+
+    @Test
     @DisplayName("Should be symmetric")
     void testSymmetry() {
         assertEquals(DamerauLevenshteinDistance.distance("abc", "def"), DamerauLevenshteinDistance.distance("def", "abc"));
