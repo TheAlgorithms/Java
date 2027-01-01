@@ -1,6 +1,7 @@
 
 package com.thealgorithms.datastructures.heaps;
 
+import java.util.Collections;
 import java.util.PriorityQueue;
 
 /**
@@ -48,7 +49,7 @@ public final class KthElementFinder {
      * @return the Kth smallest element in the array
      */
     public static int findKthSmallest(int[] nums, int k) {
-        PriorityQueue<Integer> maxHeap = new PriorityQueue<>((a, b) -> b - a);
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
         for (int num : nums) {
             maxHeap.offer(num);
             if (maxHeap.size() > k) {
