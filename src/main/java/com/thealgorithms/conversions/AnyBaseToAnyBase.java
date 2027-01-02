@@ -118,12 +118,16 @@ public final class AnyBaseToAnyBase {
         // Check that every digit in n is within the list of valid digits for that base.
         // Letters may be lower or upper case, e.g. "ff" and "FF" are both hex.
         for (char c : n.toCharArray()) {
-            if (!digitsList.contains(Character.toUpperCase(c))) {
+            if (!digitsList.contains(toUpperAscii(c))) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static char toUpperAscii(char digit) {
+        return digit >= 'a' && digit <= 'z' ? (char) (digit - 'a' + 'A') : digit;
     }
 
     /**
@@ -146,7 +150,7 @@ public final class AnyBaseToAnyBase {
         // Go through every character of n
         for (int i = 0; i < n.length(); i++) {
             // store the character in charB1 (letters may be lower or upper case)
-            charB1 = Character.toUpperCase(n.charAt(i));
+            charB1 = toUpperAscii(n.charAt(i));
             // if it is a non-number, convert it to a decimal value >9 and store it in charB2
             if (charB1 >= 'A' && charB1 <= 'Z') {
                 charB2 = 10 + (charB1 - 'A');

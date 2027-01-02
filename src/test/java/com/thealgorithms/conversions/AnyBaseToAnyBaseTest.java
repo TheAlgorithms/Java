@@ -24,6 +24,8 @@ public class AnyBaseToAnyBaseTest {
         assertTrue(AnyBaseToAnyBase.validForBase("Ff", 16));
         assertTrue(AnyBaseToAnyBase.validForBase("z", 36));
         assertFalse(AnyBaseToAnyBase.validForBase("g", 16));
+        assertFalse(AnyBaseToAnyBase.validForBase("\u0131", 19));
+        assertFalse(AnyBaseToAnyBase.validForBase("\u017f", 29));
     }
 
     @Test
