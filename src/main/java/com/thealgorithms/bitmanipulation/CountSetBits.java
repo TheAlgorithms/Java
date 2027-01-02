@@ -19,43 +19,36 @@ public final class CountSetBits {
      * @param n the upper limit (inclusive)
      * @return total count of set bits from 1 to n
      * @throws IllegalArgumentException if n is negative
+     * @throws ArithmeticException if the result exceeds the int range
      */
     public static int countSetBits(int n) {
+        return Math.toIntExact(countSetBitsLong(n));
+    }
+
+    /**
+     * Counts set bits from 1 to n in O(log n) time for the full nonnegative int range.
+     *
+     * @param n the upper limit (inclusive)
+     * @return total count of set bits from 1 to n
+     * @throws IllegalArgumentException if n is negative
+     */
+    public static long countSetBitsLong(int n) {
         if (n < 0) {
             throw new IllegalArgumentException("Input must be non-negative");
         }
 
-        if (n == 0) {
-            return 0;
+        long count = 0;
+        int remaining = n;
+        while (remaining > 0) {
+            int highestPower = Integer.highestOneBit(remaining);
+            int lowerBitPositions = Integer.numberOfTrailingZeros(highestPower);
+            // Below highestPower, each lower bit is set in half of the numbers.
+            count += lowerBitPositions * (highestPower / 2L);
+            // At and above highestPower, count the leading bit and repeat for the suffixes.
+            count += remaining - highestPower + 1L;
+            remaining -= highestPower;
         }
-
-        // Find the largest power of 2 <= n
-        int x = largestPowerOf2InNumber(n);
-
-        // Total bits at position x: x * 2^(x-1)
-        int bitsAtPositionX = x * (1 << (x - 1)); // x is guaranteed < 31 by largestPowerOf2InNumber
-
-        // Remaining numbers after 2^x
-        int remainingNumbers = n - (1 << x) + 1;
-
-        // Recursively count for the rest
-        int rest = countSetBits(n - (1 << x));
-
-        return bitsAtPositionX + remainingNumbers + rest;
-    }
-
-    /**
-     * Finds the position of the most significant bit in n
-     *
-     * @param n the number
-     * @return position of MSB (0-indexed from right)
-     */
-    private static int largestPowerOf2InNumber(int n) {
-        int position = 0;
-        while (position < 31 && (1 << position) <= n) {
-            position++;
-        }
-        return position - 1;
+        return count;
     }
 
     /**
@@ -64,14 +57,15 @@ public final class CountSetBits {
      *
      * @param n the upper limit (inclusive)
      * @return total count of set bits from 1 to n
+     * @throws IllegalArgumentException if n is negative
+     * @throws ArithmeticException if the result exceeds the int range
      */
     public static int countSetBitsNaive(int n) {
-        if (n < 0) {
-            throw new IllegalArgumentException("Input must be non-negative");
-        }
+        // Check the result range before starting the linear scan.
+        countSetBits(n);
 
         int count = 0;
-        for (int i = 1; i <= n; i++) {
+        for (int i = n; i > 0; i--) {
             count += Integer.bitCount(i);
         }
         return count;
