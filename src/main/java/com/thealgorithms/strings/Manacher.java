@@ -29,9 +29,12 @@ public final class Manacher {
                 palindromeLengths[i] = Math.min(rightBoundary - i, palindromeLengths[mirror]);
             }
 
-            while (processedString.charAt(i + 1 + palindromeLengths[i]) == processedString.charAt(i - 1 - palindromeLengths[i])) {
-                palindromeLengths[i]++;
+            // The input can contain either boundary marker, so exclude both from comparisons.
+            int radius = palindromeLengths[i];
+            while (i - radius > 1 && i + radius < processedString.length() - 2 && processedString.charAt(i + 1 + radius) == processedString.charAt(i - 1 - radius)) {
+                radius++;
             }
+            palindromeLengths[i] = radius;
 
             if (i + palindromeLengths[i] > rightBoundary) {
                 center = i;
@@ -50,7 +53,7 @@ public final class Manacher {
 
     /**
      * Preprocesses the input string by inserting a special character ('#') between each character
-     * and adding '^' at the start and '$' at the end to avoid boundary conditions.
+     * and adding '^' at the start and '$' at the end as boundary markers.
      *
      * @param s The original string
      * @return The preprocessed string with additional characters
