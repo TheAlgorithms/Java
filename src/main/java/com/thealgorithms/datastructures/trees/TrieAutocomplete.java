@@ -48,6 +48,9 @@ class TrieAutocomplete {
 
     // Returns true if key presents in trie, else false
     boolean search(TrieNode root, final String key) {
+        if (root == null || key == null) {
+            return false;
+        }
         int length = key.length();
         TrieNode pCrawl = root;
 
@@ -55,11 +58,12 @@ class TrieAutocomplete {
             int index = (key.charAt(level) - 'a');
 
             if (pCrawl.children[index] == null) {
-                pCrawl = pCrawl.children[index];
+                return false;
             }
+            pCrawl = pCrawl.children[index];
         }
 
-        return (pCrawl != null && pCrawl.isWordEnd);
+        return pCrawl.isWordEnd;
     }
 
     // Returns 0 if current node has a child
@@ -88,11 +92,8 @@ class TrieAutocomplete {
 
         for (int i = 0; i < ALPHABET_SIZE; i++) {
             if (root.children[i] != null) {
-                // append current character to currPrefix string
-                currPrefix += (char) (97 + i);
-
-                // recur over the rest
-                suggestionsRec(root.children[i], currPrefix);
+                // recur over the rest with the current character appended
+                suggestionsRec(root.children[i], currPrefix + (char) ('a' + i));
             }
         }
     }

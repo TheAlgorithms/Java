@@ -37,7 +37,8 @@ public final class MaximumMinimumWindow {
      *
      * @param arr Array containing the numbers
      * @param n Length of the array
-     * @return result array
+     * @return array of length n where index i holds the maximum of the
+     *     minimums of all windows of size i + 1
      */
     public static int[] calculateMaxOfMin(int[] arr, int n) {
         Stack<Integer> s = new Stack<>();
@@ -78,7 +79,7 @@ public final class MaximumMinimumWindow {
 
         int[] ans = new int[n + 1];
         for (int i = 0; i <= n; i++) {
-            ans[i] = 0;
+            ans[i] = Integer.MIN_VALUE;
         }
 
         for (int i = 0; i < n; i++) {
@@ -91,11 +92,8 @@ public final class MaximumMinimumWindow {
             ans[i] = Math.max(ans[i], ans[i + 1]);
         }
 
-        // Print the result
-        for (int i = 1; i <= n; i++) {
-            System.out.print(ans[i] + " ");
-        }
-        return ans;
+        // ans[0] is unused; ans[i] is the answer for window size i
+        return Arrays.copyOfRange(ans, 1, n + 1);
     }
 
     public static void main(String[] args) {

@@ -27,7 +27,7 @@ public class ManacherTest {
     }
 
     private static Stream<Arguments> provideTestCasesForEmptyAndSingle() {
-        return Stream.of(Arguments.of("", ""), Arguments.of("a", "a"));
+        return Stream.of(Arguments.of("", ""), Arguments.of("a", "a"), Arguments.of("^", "^"), Arguments.of("$", "$"));
     }
 
     @ParameterizedTest
@@ -37,8 +37,8 @@ public class ManacherTest {
     }
 
     private static Stream<Arguments> provideTestCasesForComplexCases() {
-        return Stream.of(Arguments.of("abcdefghijklmnopqrstuvwxyzttattarrattatabcdefghijklmnopqrstuvwxyz", "tattarrattat"), Arguments.of("aaaaabaaaaacbaaaaa", "aaaaabaaaaa"), Arguments.of("sometextrandomabcdefgabcdefghhgfedcbahijklmnopqrstuvwxyz", "abcdefghhgfedcba"),
-            Arguments.of("therewasasignthatsaidmadaminedenimadamitwasthereallalong", "madaminedenimadam"));
+        return Stream.of(Arguments.of("Total: 100$", "00"), Arguments.of("^a#b#a^", "^a#b#a^"), Arguments.of("abcdefghijklmnopqrstuvwxyzttattarrattatabcdefghijklmnopqrstuvwxyz", "tattarrattat"), Arguments.of("aaaaabaaaaacbaaaaa", "aaaaabaaaaa"),
+            Arguments.of("sometextrandomabcdefgabcdefghhgfedcbahijklmnopqrstuvwxyz", "abcdefghhgfedcba"), Arguments.of("therewasasignthatsaidmadaminedenimadamitwasthereallalong", "madaminedenimadam"));
     }
 
     @ParameterizedTest
