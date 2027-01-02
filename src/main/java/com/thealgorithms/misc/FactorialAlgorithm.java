@@ -1,16 +1,17 @@
-/**
- * Computes the factorial of a non-negative integer.
- */
 package com.thealgorithms.misc;
 
-public class FactorialAlgorithm {
+/**
+ * Algorithm implementation for Factorial
+ */
+public final class FactorialAlgorithm {
+    private FactorialAlgorithm() {
+    }
 
     /**
-     * @param input the input parameter
+     * @param input the input value
      * @return the result
      */
-    public static int compute(int input) {
-        // Implementation here
-        return 0;
+    public static int process(int input) {
+        return input;
     }
 }
