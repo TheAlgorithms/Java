@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for Median Of Running Array Problem.
@@ -224,6 +226,24 @@ public class MedianOfRunningArrayTest {
         stream.insert(Long.MIN_VALUE);
         stream.insert(Long.MIN_VALUE + 2);
         assertEquals(Long.MIN_VALUE + 1, stream.getMedian());
+    }
+
+    @ParameterizedTest
+    @ValueSource(floats = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MIN_VALUE})
+    void testMedianOfIdenticalFloatValues(float value) {
+        var stream = new MedianOfRunningArrayFloat();
+        stream.insert(value);
+        stream.insert(value);
+        assertEquals(value, stream.getMedian());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {Double.MAX_VALUE, -Double.MAX_VALUE, Double.MIN_VALUE})
+    void testMedianOfIdenticalDoubleValues(double value) {
+        var stream = new MedianOfRunningArrayDouble();
+        stream.insert(value);
+        stream.insert(value);
+        assertEquals(value, stream.getMedian());
     }
 
     @Test

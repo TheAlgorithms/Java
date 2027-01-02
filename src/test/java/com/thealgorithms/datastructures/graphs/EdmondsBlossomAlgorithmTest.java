@@ -2,13 +2,18 @@ package com.thealgorithms.datastructures.graphs;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Unit tests for the EdmondsBlossomAlgorithm class.
@@ -116,5 +121,72 @@ public class EdmondsBlossomAlgorithmTest {
 
         // Assert that the result is one of the valid maximum matchings
         assertTrue(Arrays.deepEquals(result, possibleMatching1) || Arrays.deepEquals(result, possibleMatching2));
+    }
+
+    /**
+     * Test Case 6: A triangle 0, 1, 2 with an additional vertex 3 connected to 0.
+     * The search from 2 closes a blossom, and the augmenting path goes around it: 2 - 1 - 0 - 3.
+     */
+    @Test
+    public void testCaseTriangleWithTail() {
+        List<int[]> edges = Arrays.asList(new int[] {0, 1}, new int[] {0, 2}, new int[] {1, 2}, new int[] {0, 3});
+        List<int[]> matching = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> EdmondsBlossomAlgorithm.maximumMatching(edges, 4));
+
+        int[][] expected = new int[][] {{0, 3}, {1, 2}};
+        assertArrayEquals(expected, convertMatchingToArray(matching));
+    }
+
+    /**
+     * Compares the size of the matching with an exhaustive search on every graph with the given number of vertices.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 4, 5})
+    public void testAllSmallGraphs(int vertexCount) {
+        List<int[]> allEdges = new ArrayList<>();
+        for (int i = 0; i < vertexCount; i++) {
+            for (int j = i + 1; j < vertexCount; j++) {
+                allEdges.add(new int[] {i, j});
+            }
+        }
+
+        assertTimeoutPreemptively(Duration.ofSeconds(30), () -> {
+            for (int mask = 0; mask < 1 << allEdges.size(); mask++) {
+                List<int[]> edges = new ArrayList<>();
+                for (int i = 0; i < allEdges.size(); i++) {
+                    if ((mask >> i & 1) == 1) {
+                        edges.add(allEdges.get(i));
+                    }
+                }
+
+                List<int[]> matching = EdmondsBlossomAlgorithm.maximumMatching(edges, vertexCount);
+                assertEquals(maximumMatchingSize(edges, 0, 0), matching.size());
+                assertIsMatching(edges, matching);
+            }
+        });
+    }
+
+    /**
+     * Finds the size of the maximum matching by trying every subset of the edges.
+     */
+    private int maximumMatchingSize(List<int[]> edges, int index, int usedVertices) {
+        if (index == edges.size()) {
+            return 0;
+        }
+        int size = maximumMatchingSize(edges, index + 1, usedVertices);
+        int ends = 1 << edges.get(index)[0] | 1 << edges.get(index)[1];
+        if ((usedVertices & ends) == 0) {
+            size = Math.max(size, 1 + maximumMatchingSize(edges, index + 1, usedVertices | ends));
+        }
+        return size;
+    }
+
+    private void assertIsMatching(Collection<int[]> edges, Iterable<int[]> matching) {
+        int usedVertices = 0;
+        for (int[] pair : matching) {
+            assertTrue(edges.stream().anyMatch(edge -> Arrays.equals(edge, pair)));
+            int ends = 1 << pair[0] | 1 << pair[1];
+            assertEquals(0, usedVertices & ends);
+            usedVertices |= ends;
+        }
     }
 }
