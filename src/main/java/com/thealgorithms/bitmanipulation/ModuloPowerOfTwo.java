@@ -15,14 +15,18 @@ public final class ModuloPowerOfTwo {
      * Computes the remainder of a given integer when divided by 2^n.
      *
      * @param x the input number
-     * @param n the exponent (power of two)
+     * @param n the exponent in the range [1, 31]
      * @return the remainder of x divided by 2^n
+     * @throws IllegalArgumentException if the exponent is outside the supported range
      */
     public static int moduloPowerOfTwo(int x, int n) {
-        if (n <= 0 || n >= 31) {
-            throw new IllegalArgumentException("The exponent must be between 1 and 30");
+        if (n <= 0) {
+            throw new IllegalArgumentException("The exponent must be positive");
+        }
+        if (n > 31) {
+            throw new IllegalArgumentException("The exponent must not exceed 31");
         }
 
-        return x & ((1 << n) - 1); // n is guaranteed < 31 by caller validation
+        return x & (int) ((1L << n) - 1);
     }
 }
