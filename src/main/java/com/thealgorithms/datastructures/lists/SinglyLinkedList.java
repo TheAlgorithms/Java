@@ -167,10 +167,6 @@ public class SinglyLinkedList implements Iterable<Integer> {
      * Clear all nodes in the list
      */
     public void clear() {
-        SinglyLinkedListNode cur = head;
-        while (cur != null) {
-            cur = cur.next;
-        }
         head = null;
         size = 0;
     }
@@ -203,11 +199,23 @@ public class SinglyLinkedList implements Iterable<Integer> {
     }
 
     /**
-     * Set head of the list.
+     * Set head of the list and update size.
      *
+     * @param head the new head node of the list
      */
     public void setHead(SinglyLinkedListNode head) {
         this.head = head;
+        if (detectLoop()) {
+            this.size = 0;
+            return;
+        }
+        int newSize = 0;
+        SinglyLinkedListNode current = head;
+        while (current != null) {
+            newSize++;
+            current = current.next;
+        }
+        this.size = newSize;
     }
 
     /**
@@ -248,25 +256,20 @@ public class SinglyLinkedList implements Iterable<Integer> {
         return joiner.toString();
     }
 
+    /**
+     * Deletes consecutive duplicate elements from a sorted singly linked list.
+     */
     public void deleteDuplicates() {
         SinglyLinkedListNode pred = head;
-        // predecessor = the node
-        // having sublist of its duplicates
         SinglyLinkedListNode newHead = head;
         while (newHead != null) {
-            // if it's a beginning of duplicates sublist
-            // skip all duplicates
             if (newHead.next != null && newHead.value == newHead.next.value) {
-                // move till the end of duplicates sublist
                 while (newHead.next != null && newHead.value == newHead.next.value) {
                     newHead = newHead.next;
+                    size--;
                 }
-                // skip all duplicates
                 pred.next = newHead.next;
-                newHead = null;
-                // otherwise, move predecessor
             }
-            // move forward
             pred = pred.next;
             newHead = pred;
         }
@@ -394,56 +397,6 @@ public class SinglyLinkedList implements Iterable<Integer> {
         if (position > high || position < low) {
             throw new IndexOutOfBoundsException(position + "");
         }
-    }
-
-    /**
-     * Driver Code
-     */
-    public static void main(String[] arg) {
-        SinglyLinkedList list = new SinglyLinkedList();
-        assert list.isEmpty();
-        assert list.size() == 0 && list.count() == 0;
-        assert list.toString().isEmpty();
-
-        /* Test insert function */
-        list.insertHead(5);
-        list.insertHead(7);
-        list.insertHead(10);
-        list.insert(3);
-        list.insertNth(1, 4);
-        assert list.toString().equals("10->7->5->3->1");
-        System.out.println(list);
-        /* Test search function */
-        assert list.search(10) && list.search(5) && list.search(1) && !list.search(100);
-
-        /* Test get function */
-        assert list.getNth(0) == 10 && list.getNth(2) == 5 && list.getNth(4) == 1;
-
-        /* Test delete function */
-        list.deleteHead();
-        list.deleteNth(1);
-        list.delete();
-        assert list.toString().equals("7->3");
-        System.out.println(list);
-        assert list.size == 2 && list.size() == list.count();
-
-        list.clear();
-        assert list.isEmpty();
-
-        try {
-            list.delete();
-            assert false;
-            /* this should not happen */
-        } catch (Exception e) {
-            assert true;
-            /* this should happen */
-        }
-
-        SinglyLinkedList instance = new SinglyLinkedList();
-        SinglyLinkedListNode head = new SinglyLinkedListNode(0, new SinglyLinkedListNode(2, new SinglyLinkedListNode(3, new SinglyLinkedListNode(3, new SinglyLinkedListNode(4)))));
-        instance.setHead(head);
-        instance.deleteDuplicates();
-        instance.print();
     }
 
     @Override
