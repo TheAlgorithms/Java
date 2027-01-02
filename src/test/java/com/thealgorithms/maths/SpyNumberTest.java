@@ -8,10 +8,12 @@ class SpyNumberTest {
 
     @Test
     void testIsSpy() {
-        SpyNumber spyNumber = new SpyNumber();
-        assertThat(spyNumber.isSpy(1124)).isTrue();
-        assertThat(spyNumber.isSpy(22)).isTrue();
-        assertThat(spyNumber.isSpy(123)).isTrue();
-        assertThat(spyNumber.isSpy(12)).isFalse();
+        assertThat(SpyNumber.isSpy(1124)).isTrue();
+        assertThat(SpyNumber.isSpy(22)).isTrue();
+        assertThat(SpyNumber.isSpy(123)).isTrue();
+        assertThat(SpyNumber.isSpy(12)).isFalse();
+        assertThat(SpyNumber.isSpy(0)).isTrue();
+        assertThat(SpyNumber.isSpy(10)).isFalse();
+        assertThat(SpyNumber.isSpy(-22)).isFalse();
     }
 }
