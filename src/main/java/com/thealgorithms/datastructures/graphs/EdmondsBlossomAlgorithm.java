@@ -84,8 +84,12 @@ public final class EdmondsBlossomAlgorithm {
                             continue; // Avoid self-loops
                         }
 
-                        if (parent[y] == UNMATCHED) {
-                            // Case 1: y is unmatched, we've found an augmenting path
+                        if (inQueue[y]) {
+                            // Case 1: both ends are at an even distance from the root, so the edge closes a blossom
+                            int lca = findBase(base, parent, match, current, y);
+                            contractBlossom(new BlossomData(new BlossomAuxData(queue, parent, base, inBlossom, match, inQueue), current, y, lca));
+                        } else if (parent[y] == UNMATCHED) {
+                            // Case 2: y is unmatched, we've found an augmenting path
                             if (match[y] == UNMATCHED) {
                                 parent[y] = current;
                                 augmentingPathFound = true;
@@ -93,20 +97,11 @@ public final class EdmondsBlossomAlgorithm {
                                 break;
                             }
 
-                            // Case 2: y is matched, add y's match to the queue
+                            // Case 3: y is matched, add y's match to the queue
                             int z = match[y];
                             parent[y] = current;
-                            parent[z] = y;
-                            if (!inQueue[z]) {
-                                queue.add(z);
-                                inQueue[z] = true;
-                            }
-                        } else {
-                            // Case 3: Both x and y have a parent; check for a cycle/blossom
-                            int baseU = findBase(base, parent, current, y);
-                            if (baseU != UNMATCHED) {
-                                contractBlossom(new BlossomData(new BlossomAuxData(queue, parent, base, inBlossom, match, inQueue), current, y, baseU));
-                            }
+                            queue.add(z);
+                            inQueue[z] = true;
                         }
                     }
                 }
@@ -142,15 +137,17 @@ public final class EdmondsBlossomAlgorithm {
     }
 
     /**
-     * Finds the base of a node in the blossom.
+     * Finds the base of the blossom closed by the edge between u and v,
+     * i.e. their lowest common ancestor in the alternating tree.
      *
      * @param base The base array.
      * @param parent The parent array.
+     * @param match The matching array.
      * @param u One end of the edge.
      * @param v The other end of the edge.
-     * @return The base of the node or UNMATCHED.
+     * @return The base of the blossom.
      */
-    private static int findBase(int[] base, int[] parent, int u, int v) {
+    private static int findBase(int[] base, int[] parent, int[] match, int u, int v) {
         boolean[] visited = new boolean[base.length];
 
         // Mark ancestors of u
@@ -158,10 +155,10 @@ public final class EdmondsBlossomAlgorithm {
         while (true) {
             currentU = base[currentU]; // Move assignment out of the condition
             visited[currentU] = true;
-            if (parent[currentU] == UNMATCHED) {
-                break;
+            if (match[currentU] == UNMATCHED) {
+                break; // Only the root of the tree is unmatched
             }
-            currentU = parent[currentU]; // Move assignment out of the condition
+            currentU = parent[match[currentU]]; // Move assignment out of the condition
         }
 
         // Find the common ancestor of v
@@ -171,7 +168,7 @@ public final class EdmondsBlossomAlgorithm {
             if (visited[currentV]) {
                 return currentV;
             }
-            currentV = parent[currentV]; // Move assignment out of the condition
+            currentV = parent[match[currentV]]; // Move assignment out of the condition
         }
     }
 
@@ -181,23 +178,9 @@ public final class EdmondsBlossomAlgorithm {
      * @param blossomData The data containing the parameters related to the blossom contraction.
      */
     private static void contractBlossom(BlossomData blossomData) {
-        for (int x = blossomData.u; blossomData.auxData.base[x] != blossomData.lca; x = blossomData.auxData.parent[blossomData.auxData.match[x]]) {
-            int baseX = blossomData.auxData.base[x];
-            int matchBaseX = blossomData.auxData.base[blossomData.auxData.match[x]];
-
-            // Split the inner assignment into two separate assignments
-            blossomData.auxData.inBlossom[baseX] = true;
-            blossomData.auxData.inBlossom[matchBaseX] = true;
-        }
-
-        for (int x = blossomData.v; blossomData.auxData.base[x] != blossomData.lca; x = blossomData.auxData.parent[blossomData.auxData.match[x]]) {
-            int baseX = blossomData.auxData.base[x];
-            int matchBaseX = blossomData.auxData.base[blossomData.auxData.match[x]];
-
-            // Split the inner assignment into two separate assignments
-            blossomData.auxData.inBlossom[baseX] = true;
-            blossomData.auxData.inBlossom[matchBaseX] = true;
-        }
+        Arrays.fill(blossomData.auxData.inBlossom, false);
+        markPath(blossomData.auxData, blossomData.u, blossomData.v, blossomData.lca);
+        markPath(blossomData.auxData, blossomData.v, blossomData.u, blossomData.lca);
 
         // Update the base for all marked vertices
         for (int i = 0; i < blossomData.auxData.base.length; i++) {
@@ -208,6 +191,28 @@ public final class EdmondsBlossomAlgorithm {
                     blossomData.auxData.inQueue[i] = true;
                 }
             }
+        }
+    }
+
+    /**
+     * Marks the blossom vertices between u and the base of the blossom, and sets their parents
+     * so that an augmenting path can also go around the blossom the other way.
+     *
+     * @param auxData The auxiliary data of the search.
+     * @param u The vertex to start from.
+     * @param child The vertex from which u is reached around the blossom.
+     * @param lca The base of the blossom.
+     */
+    private static void markPath(BlossomAuxData auxData, int u, int child, int lca) {
+        int x = u;
+        int previous = child;
+        while (auxData.base[x] != lca) {
+            int matched = auxData.match[x];
+            auxData.inBlossom[auxData.base[x]] = true;
+            auxData.inBlossom[auxData.base[matched]] = true;
+            auxData.parent[x] = previous;
+            previous = matched;
+            x = auxData.parent[matched];
         }
     }
 
