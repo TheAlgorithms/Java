@@ -79,7 +79,7 @@ public final class LongestIncreasingSubsequence {
     private static int binarySearchBetween(int[] t, int end, int key) {
         int left = 0;
         int right = end;
-        if (key < t[0]) {
+        if (key <= t[0]) {
             return 0;
         }
         if (key > t[end]) {
