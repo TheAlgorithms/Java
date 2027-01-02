@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class RotateMatrixBy90DegreesTest {
 
     @Test
-    void testRotate2x2() {
+    void testRotate2x2Counterclockwise() {
         int[][] matrix = {{1, 2}, {3, 4}};
         Rotate.rotate(matrix);
         assertArrayEquals(new int[][] {{2, 4}, {1, 3}}, matrix);
