@@ -1,10 +1,12 @@
 package com.thealgorithms.sorts;
 
-import java.util.Arrays;
+import java.util.Objects;
 import java.util.function.BiPredicate;
 
 /**
- * BitonicSort class implements the SortAlgorithm interface using the bitonic sort technique.
+ * Bitonic sort for arrays of arbitrary length.
+ *
+ * @see <a href="https://hwlang.de/algorithmen/sortieren/bitonic/oddn.htm">Bitonic sorting networks for arbitrary n</a>
  */
 public class BitonicSort implements SortAlgorithm {
     private enum Direction {
@@ -28,28 +30,23 @@ public class BitonicSort implements SortAlgorithm {
             return array;
         }
 
-        final int paddedSize = nextPowerOfTwo(array.length);
-        T[] paddedArray = Arrays.copyOf(array, paddedSize);
+        for (T value : array) {
+            Objects.requireNonNull(value);
+        }
 
-        // Fill the padded part with a maximum value
-        final T maxValue = max(array);
-        Arrays.fill(paddedArray, array.length, paddedSize, maxValue);
-
-        bitonicSort(paddedArray, 0, paddedSize, Direction.ASCENDING);
-        return Arrays.copyOf(paddedArray, array.length);
+        T[] sorted = array.clone();
+        bitonicSort(sorted, 0, sorted.length, Direction.ASCENDING);
+        return sorted;
     }
 
     private <T extends Comparable<T>> void bitonicSort(final T[] array, final int low, final int cnt, final Direction direction) {
         if (cnt > 1) {
             final int k = cnt / 2;
 
-            // Sort first half in ascending order
-            bitonicSort(array, low, k, Direction.ASCENDING);
-
-            // Sort second half in descending order
-            bitonicSort(array, low + k, cnt - k, Direction.DESCENDING);
-
-            // Merge the whole sequence in ascending order
+            // The longer half of an odd-length range must already follow the merge direction.
+            final Direction opposite = direction == Direction.ASCENDING ? Direction.DESCENDING : Direction.ASCENDING;
+            bitonicSort(array, low, k, opposite);
+            bitonicSort(array, low + k, cnt - k, direction);
             bitonicMerge(array, low, cnt, direction);
         }
     }
@@ -65,10 +62,10 @@ public class BitonicSort implements SortAlgorithm {
      */
     private <T extends Comparable<T>> void bitonicMerge(T[] array, int low, int cnt, Direction direction) {
         if (cnt > 1) {
-            final int k = cnt / 2;
-
+            // Use the largest power of two below cnt and compare only pairs inside the range.
+            final int k = Integer.highestOneBit(cnt - 1);
             final BiPredicate<T, T> areSorted = (direction == Direction.ASCENDING) ? (a, b) -> SortUtils.less(a, b) : (a, b) -> SortUtils.greater(a, b);
-            for (int i = low; i < low + k; i++) {
+            for (int i = low; i < low + cnt - k; i++) {
                 if (!areSorted.test(array[i], array[i + k])) {
                     SortUtils.swap(array, i, i + k);
                 }
@@ -77,39 +74,5 @@ public class BitonicSort implements SortAlgorithm {
             bitonicMerge(array, low, k, direction);
             bitonicMerge(array, low + k, cnt - k, direction);
         }
-    }
-
-    /**
-     * Finds the next power of two greater than or equal to the given number.
-     *
-     * @param n the number
-     * @return the next power of two
-     */
-    private static int nextPowerOfTwo(int n) {
-        int count = 0;
-
-        // First n in the below condition is for the case where n is 0
-        if ((n & (n - 1)) == 0) {
-            return n;
-        }
-
-        while (n != 0) {
-            n >>= 1;
-            count += 1;
-        }
-
-        return 1 << count;
-    }
-
-    /**
-     * Finds the maximum element in the given array.
-     *
-     * @param <T> the type of elements in the array, which must implement the Comparable interface
-     * @param array the array to be searched
-     * @return the maximum element in the array
-     * @throws IllegalArgumentException if the array is null or empty
-     */
-    private static <T extends Comparable<T>> T max(final T[] array) {
-        return Arrays.stream(array).max(Comparable::compareTo).orElseThrow();
     }
 }
