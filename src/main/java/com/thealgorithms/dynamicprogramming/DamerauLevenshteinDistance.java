@@ -143,11 +143,12 @@ public final class DamerauLevenshteinDistance {
                 int lastMatchRow = charLastPosition.get(char2);
                 int cost = (char1 == char2) ? 0 : 1;
 
+                dp[i + 1][j + 1] = computeMinimumCost(dp, i, j, lastMatchRow, lastMatchCol, cost);
+
+                // A transposition needs the last match before column j, so update it only afterwards.
                 if (char1 == char2) {
                     lastMatchCol = j;
                 }
-
-                dp[i + 1][j + 1] = computeMinimumCost(dp, i, j, lastMatchRow, lastMatchCol, cost);
             }
 
             charLastPosition.put(s1.charAt(i - 1), i);

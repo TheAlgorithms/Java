@@ -138,6 +138,18 @@ class MedianTest {
     }
 
     @Test
+    void testMedianMiddleValuesNearIntegerMax() {
+        int[] arr = {Integer.MAX_VALUE, 0, Integer.MAX_VALUE - 1, Integer.MAX_VALUE};
+        assertEquals(2147483646.5, Median.median(arr));
+    }
+
+    @Test
+    void testMedianMiddleValuesNearIntegerMin() {
+        int[] arr = {Integer.MIN_VALUE, 0, Integer.MIN_VALUE + 1, Integer.MIN_VALUE};
+        assertEquals(-2147483647.5, Median.median(arr));
+    }
+
+    @Test
     void testMedianTwoNegativeValues() {
         int[] arr = {-10, -20};
         assertEquals(-15.0, Median.median(arr));
