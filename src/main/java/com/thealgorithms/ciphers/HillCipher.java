@@ -1,5 +1,7 @@
 package com.thealgorithms.ciphers;
 
+import com.thealgorithms.maths.GCD;
+
 public class HillCipher {
 
     // Encrypts the message using the key matrix
@@ -75,13 +77,9 @@ public class HillCipher {
     // ciphertext and decryption becomes impossible.
     private void validateDeterminant(int[][] keyMatrix, int n) {
         int det = Math.floorMod(determinant(keyMatrix, n), 26);
-        if (gcd(det, 26) != 1) {
+        if (GCD.gcd(det, 26) != 1) {
             throw new IllegalArgumentException("Invalid key matrix. Determinant must be coprime with 26 to be invertible modulo 26.");
         }
-    }
-
-    private int gcd(int a, int b) {
-        return b == 0 ? a : gcd(b, a % b);
     }
 
     // Computes the determinant of a matrix recursively

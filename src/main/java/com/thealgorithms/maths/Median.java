@@ -41,7 +41,7 @@ public final class Median {
         Arrays.sort(values);
         int length = values.length;
         if (length % 2 == 0) {
-            return (values[length / 2] + values[length / 2 - 1]) / 2.0;
+            return ((long) values[length / 2] + values[length / 2 - 1]) / 2.0;
         } else {
             return values[length / 2];
         }

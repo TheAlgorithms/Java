@@ -39,7 +39,7 @@ public final class MedianOfTwoSortedArrays {
                 }
                 // If combined array length is even
                 else {
-                    return (Math.max(maxLeft1, maxLeft2) + Math.min(minRight1, minRight2)) / 2.0;
+                    return ((long) Math.max(maxLeft1, maxLeft2) + Math.min(minRight1, minRight2)) / 2.0;
                 }
             } else if (maxLeft1 > minRight2) {
                 high = partition1 - 1;

@@ -36,6 +36,12 @@ public class MedianOfTwoSortedArraysTest {
             Arguments.of(new int[] {}, new int[] {0}, 0.0),
 
             // Test case 7: Same element arrays
-            Arguments.of(new int[] {2, 2, 2}, new int[] {2, 2, 2}, 2.0));
+            Arguments.of(new int[] {2, 2, 2}, new int[] {2, 2, 2}, 2.0),
+
+            // Test case 8: Middle values whose sum is above Integer.MAX_VALUE
+            Arguments.of(new int[] {Integer.MAX_VALUE - 1}, new int[] {Integer.MAX_VALUE}, 2147483646.5),
+
+            // Test case 9: Middle values whose sum is below Integer.MIN_VALUE
+            Arguments.of(new int[] {Integer.MIN_VALUE}, new int[] {Integer.MIN_VALUE + 1}, -2147483647.5));
     }
 }
