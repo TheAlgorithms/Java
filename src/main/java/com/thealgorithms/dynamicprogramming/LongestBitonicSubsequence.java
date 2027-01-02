@@ -1,10 +1,23 @@
 package com.thealgorithms.dynamicprogramming;
 
+/**
+ * Finds a longest bitonic subsequence using dynamic programming.
+ *
+ * @see <a href="https://www.techiedelight.com/longest-bitonic-subsequence/">Longest bitonic subsequence</a>
+ */
 public final class LongestBitonicSubsequence {
 
     private LongestBitonicSubsequence() {
     }
 
+    /**
+     * Finds the maximum length of a subsequence that strictly increases and then strictly decreases.
+     * Either phase may be empty. The algorithm takes O(n^2) time and O(n) extra space.
+     *
+     * @param array the input array
+     * @return the maximum length, or zero for an empty array
+     * @throws IllegalArgumentException if the input is null
+     */
     public static int longestBitonicSubsequence(int[] array) {
         if (array == null) {
             throw new IllegalArgumentException("Array must not be null.");
