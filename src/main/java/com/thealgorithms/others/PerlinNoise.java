@@ -21,7 +21,7 @@ import java.util.Scanner;
  *
  * <p>
  * For background see:
- * <a href="http://devmag.org.za/2009/04/25/perlin-noise/">Perlin Noise</a>.
+ * <a href="https://cs.nyu.edu/~perlin/noise/">Perlin Noise</a>.
  *
  * <p>
  * Constraints and notes:
