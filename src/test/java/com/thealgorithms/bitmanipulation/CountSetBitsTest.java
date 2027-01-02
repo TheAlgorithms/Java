@@ -48,6 +48,14 @@ class CountSetBitsTest {
     }
 
     @Test
+    void testCountSetBitsAcrossTheIntRange() {
+        assertEquals(1_811_939_328, CountSetBits.countSetBits((1 << 27) - 1));
+        assertEquals(33_285_996_544L, CountSetBits.countSetBitsLong(Integer.MAX_VALUE));
+        assertThrows(ArithmeticException.class, () -> CountSetBits.countSetBits(Integer.MAX_VALUE));
+        assertThrows(ArithmeticException.class, () -> CountSetBits.countSetBitsNaive(Integer.MAX_VALUE));
+    }
+
+    @Test
     void testNaiveApproachMatchesOptimized() {
         for (int i = 0; i <= 100; i++) {
             assertEquals(CountSetBits.countSetBitsNaive(i), CountSetBits.countSetBits(i), "Mismatch at n = " + i);

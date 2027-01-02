@@ -3,17 +3,13 @@ package com.thealgorithms.sorts;
 /**
  * QuickSort is a divide-and-conquer sorting algorithm.
  *
- * <p>The algorithm selects a pivot element and partitions the array into two
- * subarrays such that:
- * <ul>
- *   <li>Elements smaller than the pivot are placed on the left</li>
- *   <li>Elements greater than the pivot are placed on the right</li>
- * </ul>
+ * <p>Before partitioning a range, this implementation swaps a random element
+ * with the rightmost one. It then takes the pivot value from the middle index.
+ * Two pointers scan inward and exchange elements that are on the wrong side.
  *
- * <p>The subarrays are then recursively sorted until the entire array is ordered.
- *
- * <p>This implementation uses randomization to reduce the probability of
- * encountering worst-case performance on already sorted inputs.
+ * <p>The returned index is the start of the right subarray. Values before
+ * this boundary are at most the pivot, and values from the boundary onward
+ * are at least the pivot. Equal values can occur on both sides.
  *
  * <p>Time Complexity:
  * <ul>
@@ -22,7 +18,8 @@ package com.thealgorithms.sorts;
  *   <li>Worst Case: O(n^2)</li>
  * </ul>
  *
- * <p>Space Complexity: O(log n) due to recursion stack (in-place sorting).
+ * <p>Partitioning takes O(1) extra space. The recursion stack uses O(log n)
+ * space for balanced splits and O(n) in the worst case.
  *
  * @author Varun Upadhyay
  * @author Podshivalov Nikita
@@ -38,7 +35,7 @@ class QuickSort implements SortAlgorithm {
     }
 
     /**
-     * The sorting process
+     * Recursively sorts both parts of the inclusive range.
      *
      * @param array The array to be sorted
      * @param left  The first index of an array
@@ -47,37 +44,34 @@ class QuickSort implements SortAlgorithm {
     private static <T extends Comparable<T>> void doSort(T[] array, final int left, final int right) {
         // Continue sorting only if the subarray has more than one element
         if (left < right) {
-            // Randomly choose a pivot and partition the array
             final int pivot = randomPartition(array, left, right);
-            // Recursively sort elements before the pivot
+            // The returned index starts the right subarray and may no longer hold the pivot value.
             doSort(array, left, pivot - 1);
-            // Recursively sort elements after the pivot
             doSort(array, pivot, right);
         }
     }
 
     /**
-     * Randomizes the array to avoid already ordered or nearly ordered sequences
+     * Swaps a random element with the last element before partitioning the range.
      *
      * @param array The array to be sorted
      * @param left  The first index of an array
      * @param right The last index of an array
-     * @return the partition index of the array
+     * @return the first index of the right subarray
      */
     private static <T extends Comparable<T>> int randomPartition(T[] array, final int left, final int right) {
-        // Randomizing the pivot helps avoid worst-case performance
-        // for already sorted or nearly sorted arrays
         final int randomIndex = left + (int) (Math.random() * (right - left + 1));
         SortUtils.swap(array, randomIndex, right);
         return partition(array, left, right);
     }
 
     /**
-     * This method finds the partition index for an array
+     * Partitions the range around the value at its middle index. The pivot can end up on either side of the split.
      *
      * @param array The array to be sorted
      * @param left  The first index of an array
      * @param right The last index of an array
+     * @return the first index of the right subarray
      */
     private static <T extends Comparable<T>> int partition(T[] array, int left, int right) {
         final int mid = (left + right) >>> 1;

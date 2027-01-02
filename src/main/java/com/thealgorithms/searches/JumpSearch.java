@@ -14,16 +14,18 @@ import com.thealgorithms.devutils.searches.SearchAlgorithm;
  * <p>
  * <b>How it works:</b>
  * <ol>
- *   <li>Calculate the optimal block size as √n (square root of array length)</li>
- *   <li>Jump ahead by the block size until the current element is greater than the target</li>
- *   <li>Perform a linear search backwards within the identified block</li>
+ *   <li>Set {@code blockSize} to the square root of the array length, rounded down.</li>
+ *   <li>Start at {@code limit = blockSize}. Advance {@code limit} by one block while
+ *       it is in bounds and {@code array[limit]} is less than the target.</li>
+ *   <li>Scan forward from {@code limit - blockSize} through {@code limit}, stopping
+ *       at a match or the end of the array.</li>
  * </ol>
  *
  * <p>
  * <b>Example:</b><br>
  * Array: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19], Target: 9<br>
- * Step 1: Jump from index 0 → 3 → 6 (9 < 13, so we found the block)<br>
- * Step 2: Linear search from index 3 to 6: found 9 at index 4<br>
+ * Step 1: Check index 3 (value 7), then stop jumping at index 6 (value 13).<br>
+ * Step 2: Scan forward from index 3 and find 9 at index 4.<br>
  * Result: Index = 4
  *
  * <p>
