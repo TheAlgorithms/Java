@@ -8,10 +8,13 @@ class TrimorphicNumberTest {
 
     @Test
     void testIsTrimorphic() {
-        TrimorphicNumber trimorphicNumber = new TrimorphicNumber();
-        assertThat(trimorphicNumber.isTrimorphic(4)).isTrue();
-        assertThat(trimorphicNumber.isTrimorphic(5)).isTrue();
-        assertThat(trimorphicNumber.isTrimorphic(24)).isTrue();
-        assertThat(trimorphicNumber.isTrimorphic(10)).isFalse();
+        assertThat(TrimorphicNumber.isTrimorphic(4)).isTrue();
+        assertThat(TrimorphicNumber.isTrimorphic(5)).isTrue();
+        assertThat(TrimorphicNumber.isTrimorphic(24)).isTrue();
+        assertThat(TrimorphicNumber.isTrimorphic(10)).isFalse();
+        assertThat(TrimorphicNumber.isTrimorphic(0)).isTrue();
+        assertThat(TrimorphicNumber.isTrimorphic(-24)).isFalse();
+        assertThat(TrimorphicNumber.isTrimorphic(5_000_001)).isTrue();
+        assertThat(TrimorphicNumber.isTrimorphic(5_000_002)).isFalse();
     }
 }
