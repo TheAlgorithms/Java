@@ -1,16 +1,17 @@
-/**
- * Calculates the sum of digits of a number.
- */
 package com.thealgorithms.misc;
 
-public class SumOfDigitsAlgorithm {
+/**
+ * Algorithm implementation for Sumofdigits
+ */
+public final class SumofdigitsAlgorithm {
+    private SumofdigitsAlgorithm() {
+    }
 
     /**
-     * @param input the input parameter
+     * @param input the input value
      * @return the result
      */
-    public static int sum(int input) {
-        // Implementation here
-        return 0;
+    public static int process(int input) {
+        return input;
     }
 }
